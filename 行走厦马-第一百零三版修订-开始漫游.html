@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+if(decodeURI(location.pathname).endsWith('/全景导览/漫游起点.html')){
+ const base=document.createElement('base');
+ base.href='../../05-核验与对照/建模优化第一百零三版修订/';
+ document.head.append(base);
+}
+</script>
+<title>行走厦马 · 第一百零三版修订 · 选一段路出发</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#112f29;color:#fffef8;font:15px/1.6 system-ui,"PingFang SC",sans-serif;--pad:clamp(22px,5.5vw,96px);--mint:#b5efd0}
+main{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(22px,4vh,56px) var(--pad) max(28px,env(safe-area-inset-bottom))}
+#landscape,main:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+main:after{content:"";z-index:-1;background:linear-gradient(180deg,#061c218c,transparent 27%,transparent 38%,#071b1beb 95%),linear-gradient(88deg,#061e20b0,transparent 78%)}
+header,nav,.logo,.primary,footer,.choice,.row{display:flex;align-items:center}header,footer,.row{justify-content:space-between}nav{gap:26px}.logo{gap:12px;font:600 24px/1.35 "Songti SC",serif;letter-spacing:3px}
+.logo svg{width:48px;color:var(--mint)}.logo small{display:block;font:600 10px/1.5 system-ui;letter-spacing:2.4px;color:#e6f3ed}
+a,button{background:none;color:inherit;font:inherit;border:0;cursor:pointer;text-decoration:none;padding:0}a:hover{color:var(--mint)}button:focus-visible,a:focus-visible{outline:3px solid var(--mint);outline-offset:5px}
+nav a{font-weight:550;text-shadow:0 2px 5px #102322}nav a:last-child{border:1px solid #ffffff88;border-radius:28px;padding:8px 17px;background:#051f1e33}
+article{margin:clamp(90px,22vh,325px) 0 clamp(34px,7vh,88px);text-shadow:0 1px 8px #031b1e61}
+#idx{font:600 13px/1.4 system-ui;letter-spacing:2px;color:var(--mint)}
+h1{font:600 clamp(44px,5.8vw,93px)/1.26 "Songti SC","STSong",serif;letter-spacing:3px;margin:.18em 0 .12em}
+p{margin:0 0 24px;color:#f1f6ea;font-size:clamp(15px,1.24vw,20px);letter-spacing:.3px}
+.primary{padding:.78rem 1.55rem;border-radius:2rem;background:var(--mint);width:fit-content;color:#103a30;gap:31px;font-weight:650;text-shadow:none}
+.primary:hover{color:#103a30;background:#ddfbe7}.primary svg{width:21px}
+.row{font-size:13px;letter-spacing:1px;color:#ddf2e9;margin-bottom:11px}
+.row span:last-child{opacity:.83;font-size:12px;letter-spacing:.5px}
+.choice{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(9px,1.5vw,26px)}
+.choice button{position:relative;isolation:isolate;border-radius:12px;overflow:hidden;background:#113c35;box-shadow:0 0 0 1px #ffffff47;text-align:left}
+.choice img{display:block;width:100%;height:clamp(78px,12vh,155px);object-fit:cover;opacity:.88}
+.choice button[aria-pressed=true]{box-shadow:0 0 0 3px var(--mint)}
+.choice button:hover img,.choice button[aria-pressed=true] img{opacity:1}
+.choice b{position:absolute;bottom:0;left:0;width:100%;padding:25px 15px 8px;background:linear-gradient(transparent,#031c1ee3);font-size:15px;letter-spacing:1px}
+footer{color:#bed3cb;font-size:12px;gap:10px;margin-top:19px}
+@media(max-width:740px){.logo{font-size:19px;letter-spacing:2px;gap:6px}.logo svg{width:32px}.logo small{font-size:8px;letter-spacing:1.6px}nav{gap:14px;font-size:13px}nav a:last-child{padding:6px 10px}header{flex-wrap:wrap;gap:16px}article{margin:23svh 0 35px}h1{font-size:clamp(36px,9.5vw,55px)}p{font-size:14px;min-height:44px;max-width:25em}.choice b{position:static;font-size:12px;display:block;text-align:center;padding:5px 0 6px;letter-spacing:0}.choice img{height:67px}.choice{gap:7px}.choice button{border-radius:7px}footer{align-items:flex-start;flex-wrap:wrap;gap:0}.row span:last-child{display:none}}
+@media(max-width:555px){header{align-items:flex-start;flex-direction:column}nav{width:100%;gap:6px;flex-wrap:wrap;justify-content:space-between}article{margin:19svh 0 32px}.choice button{min-width:0}}
+@media(max-height:600px){article{margin:38px 0 25px}h1{font-size:38px}.choice img{height:60px}}
+
+.action{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+#source{font-size:14px;font-weight:550;border-bottom:1px solid #fffe;padding:3px 0;text-shadow:0 1px 3px #051a10}
+#source[hidden]{display:none}
+.switch{display:flex;align-items:center;gap:20px}
+.switch button{color:#e4eee7;padding:5px 0;border-bottom:2px solid transparent;font-weight:500;font-size:15px}
+.switch button[aria-pressed="true"]{border-color:var(--mint);color:var(--mint);font-weight:650}
+.choice{grid-template-columns:repeat(var(--count,6),minmax(0,1fr))}
+article{margin:clamp(62px,17vh,305px) 0 clamp(24px,5vh,70px)}
+h1{font-size:clamp(43px,5.36vw,84px)}
+.choice b{white-space:nowrap}
+@media(max-width:910px){.row span{display:none}.choice b{font-size:13px;padding-left:9px}}
+@media(max-width:740px){.choice b{font-size:12px;padding-left:0}.choice img{height:57px}h1{font-size:clamp(32px,9vw,46px)}article{margin:15svh 0 20px}.row{margin-bottom:9px}.switch button{font-size:14px}#source{font-size:13px}.action{gap:16px}.primary{font-size:14px;padding:11px 17px;gap:14px}}
+@media(max-width:540px){.choice{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.choice img{height:clamp(43px,7.7svh,84px)}.choice b{padding:4px 0}.choice button[aria-pressed=true]{box-shadow:0 0 0 2px var(--mint)}article{margin:clamp(42px,10svh,160px) 0 20px}p{margin-bottom:13px}.row{margin-bottom:12px}footer{margin-top:14px}main{padding-top:22px;padding-bottom:18px}}
+@media(max-width:360px){.primary{padding:10px 13px;gap:6px}.action{gap:12px}.switch{gap:15px}.switch button{font-size:13px}}
+
+.topline{display:flex;gap:18px;align-items:center;height:34px}
+#compare{border:1px solid #ffffff8a;padding:4px 13px;border-radius:20px;font-size:13px;background:#031b1f47;color:#fff}
+#compare[aria-pressed=true]{background:var(--mint);color:#143c35}
+@media(max-width:1050px){.row span{display:none}}
+@media(max-width:375px){h1{font-size:29px}.switch{gap:19px}article{margin-top:7svh}}
+[hidden]{display:none!important}
+#ascent{font-size:15px;background:#07281fc9;border:1px solid #ffffffa6;border-radius:24px;padding:10px 17px}
+#ascent:hover{background:#124b40}
+@media(max-width:600px){.action{gap:10px 14px}#ascent{font-size:13px;padding:8px 10px}.primary{padding:9px 13px;gap:5px;font-size:14px}article{margin-top:8svh}p{margin-bottom:15px}#compare{font-size:12px}footer{font-size:10px}.switch button{letter-spacing:0}}
+@media(max-width:540px){.switch{gap:clamp(10px,4vw,18px)}.switch button{font-size:13px}#source{font-size:12px}}
+@media(max-width:375px){.switch{gap:11px}.switch button{font-size:12px}}
+@media(max-width:570px){.switch{width:100%;justify-content:space-between;gap:6px}.action{flex-wrap:wrap}#source{white-space:nowrap}.choice b{text-align:center}.row span{display:none}}
+@media(max-width:400px){#source{font-size:11px}.action{gap:10px}.primary,#ascent{padding:8px 10px;font-size:12px}.primary svg{width:16px}}
+#approach,#reverse{font-size:14px;border-bottom:1px solid #ffffffb0;padding:3px 0}.switch{flex-wrap:wrap;row-gap:3px}
+@media(max-width:1230px){.row span{display:none}}@media(max-width:740px){.switch{gap:3px 15px;justify-content:flex-start}.action{gap:8px 12px}#approach,#reverse{font-size:13px}}
+@media(max-width:570px){.switch{display:grid;grid-template-columns:repeat(4,max-content);justify-content:space-between;gap:4px 6px}article{margin-top:6svh}.row{margin-bottom:9px}#source{font-size:12px}.action{gap:8px 13px}}
+@media(max-width:1070px){.switch{gap:5px 16px}}@media(max-width:570px){.switch{gap:5px 7px}.action{row-gap:7px}article{margin-top:5svh}}
+@media(max-width:740px){main:after{background:linear-gradient(180deg,#061c218c,transparent 18%,#04181b82 34%,#061c219c 52%,#071b1be8 82%),linear-gradient(83deg,#061e2077,transparent 90%)}}
+.switch button:last-child{order:-1}.switch{gap:4px clamp(10px,1.2vw,20px)}
+@media(max-width:570px){.switch{display:flex;gap:3px 14px;flex-wrap:wrap}.switch button{font-size:12px}.choice b{font-size:11px}article{margin-top:4svh}}
+@media(max-width:380px){.switch{gap:2px 10px}}
+</style></head>
+<body><main>
+<img id="landscape" src="东门内侧.jpg" alt="">
+<header><div class="logo"><svg viewBox="0 0 48 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 22Q18 20 24 8Q30 20 44 22L40 26H8ZM9 27V37M38 27V37M15 27V37M32 27V37M20 37V33A4 4 0 0 1 28 33V37M5 37H43M1 41H47M24 8V3"/></svg><div>行走厦马<small>XMUM WALK</small></div></div>
+<nav><a href="厦马步行导航-第一百零三版修订-口袋地图.html">口袋地图</a><a href="行走厦马-第一百零三版修订-校园漫游.html#se-air">南门东段</a><a href="行走厦马-第一百零三版修订-食堂走法.html">食堂走法</a><a href="行走厦马-第一百零三版修订-校园漫游.html">校园全景 ↗</a></nav></header>
+<article aria-live="polite"><div class="topline"><div id="idx"></div><button id="compare" type="button" aria-pressed="false">对比第 27 版</button></div><h1></h1><p></p><div class="action"><a class="primary" id="start" href="行走厦马-第一百零三版修订-校园漫游.html#east">第一人称出发<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12H21L14 5M21 12L14 19"/></svg></a><a id="ascent" hidden href="行走厦马-第一百零三版修订-校园漫游.html#bridge-a3">从红桥自动带路 →</a><a id="reverse" hidden href="行走厦马-第一百零三版修订-校园漫游.html#reverse1"></a><a id="approach" hidden href="行走厦马-第一百零三版修订-校园漫游.html#doorway-a1">从门廊出发</a><a id="source" target="_blank" rel="noopener noreferrer" hidden></a></div></article>
+<section><div class="row"><div class="switch"><button aria-pressed="true">上楼</button><button aria-pressed="false">穿楼</button><button aria-pressed="false">教室与音乐厅</button><button aria-pressed="false">凌云</button><button aria-pressed="false">校园地势</button><button aria-pressed="false">教学区</button><button aria-pressed="false">球场</button><button aria-pressed="false">上课路</button><button aria-pressed="false">骑行与飞行</button></div><span>E 骑行　·　F 飞行　·　M 地图</span></div><div class="choice"></div>
+<footer><span>第一百零三版修订　·　校园漫游</span><span>模拟漫游 · 楼位、距离和高差未经测绘</span></footer></section>
+</main><script>
+const photo='../../03-素材与参考/';
+const sport=photo+'B1及周边/';
+const center='https://vt.xmu.edu.my/?scene=66978e582ceefa8b72338c70';
+const ly='https://vt.xmu.edu.my/?scene=66bd7a229ff91861d919a3b7';
+const sportsAir='https://vt.xmu.edu.my/?scene=66978e58642a552de450aae4';
+const stage='https://vt.xmu.edu.my/?scene=65e95ee6255cc5680ab06059';
+const audience='https://vt.xmu.edu.my/?scene=65e95ee6255cc551ecb06058';
+const market='https://vt.xmu.edu.my/?scene=66d00b0a88c80b7d48cac2ca';
+const junction='https://vt.xmu.edu.my/?scene=65e95ee6c9e61dd74f4ad219';
+const groups=[[
+ ['从 LY3 去小巨蛋','ly-leave','食堂出发','走下两段宽阶，向右沿红砖路走。到绿篱开口处，左转下楼。',market,'看门前全景'],
+ ['回望 LY3 宽阶','ly-stairs','门前宽阶','从红砖路回望食堂，宽阶两端是花木。实拍没拍全两段台阶，级数暂按上版。',market,'看门前全景'],
+ ['沿绿篱去楼梯口','ly-verge','坡边绿篱','走向 LY2，左边沿路有一排排水盖板。越过路边的草坡，可以看到小巨蛋。',junction,'看连接处全景'],
+ ['绿篱旁的折返梯','ly-turn','折返梯口','模型沿白色边墙下行，到平台向左折返。这里的转向点和级数仍待核实。',ly,'看凌云航拍'],
+ ['从平台望向芙蓉湖','ly-lower','半层平台','沿另一段台阶下到砖路。向右去小巨蛋，左边能看到湖和字母花坛。',ly,'看凌云航拍'],
+ ['从白桥回望外梯','ly-foot','外梯回望','从下往上，先走三级到宽平台，再走两组各五级。整座外梯暂按约 28 级建模。','https://www.youtube.com/watch?v=F9IuHGLdWAc&t=380s','对照 06:20 实拍']
+],[
+ ['小巨蛋草坡看台','island-slope','小巨蛋','从草阶侧面看舞台。顺着弧形石板走到中央，向下是环形步道，向上是林坡。',audience,'看观众席全景'],
+ ['从看台走向湖边','island-top','下看台','从红砖路走下中央台阶，穿过一排排草阶，到舞台前的环形步道。',audience,'看观众席全景'],
+ ['从水边回望看台','island-toe','上看台','从舞台前回看草阶。沿中央台阶上行，最上排和红砖路之间还有一段斜坡。',stage,'看舞台全景'],
+ ['音乐岛西侧林坡','west-rise','林间上坡','沿林间砖路往高处走。林坡的大致走向参考两套地形数据，实际坡度待测。',ly,'看凌云航拍'],
+ ['从红桥上坡去 A3','a3-rise','上坡去 A3','下桥到岔路后，沿新红砖路穿过草坪，走到图书馆湖侧台阶。新路走向由实地反馈确认，铺砖参考校园近照。',ly,'看凌云航拍'],
+ ['A3 临湖绿篱','a3-verge','沿着路缘看绿篱','从靠湖草地看向图书馆侧路。绿篱只延伸到两处校方航拍都能看清的范围。按 W 走近，按 S 后退。',center,'看湖心航拍'],
+ ['A3 临湖棕榈','a3-palms','从湖侧看向 A3','沿中间小路看向图书馆。浅色铺地外侧的三棵棕榈与左侧退后的一棵分开，位置按两处校方航拍拟合。',center,'看湖心航拍'],
+ ['从 A3 望向湖边','library-out','A3 望湖','从图书馆湖侧平台下台阶，沿棕榈之间的红砖路回到岔路。',center,'看湖心航拍']
+],[
+ ['A1 湖侧台阶','doorway-a1','A1 台阶','登上三级浅阶，沿平台走到方柱之间。可从中央通廊穿过 A1，也可在柱前横向走。',ly,'凌云侧航拍'],
+ ['D 区临湖坡道','north-slope','北岸坡道','从 D 区一侧向湖边走，靠水的路更低。隔湖可以看见教学楼。',center,'看湖心航拍'],
+ ['主楼南草坪','south-lawn','南草坪','从南门方向沿主轴往上走，草坪坡面随楼前弧形台地转弯。','https://vt.xmu.edu.my/?scene=66978e58642a55953850aae5','看南门航拍'],
+ ['A4 湖侧台阶','a4-back','A4 台阶','沿宽台阶上去。面向教学楼向左转，顺着平台就能走到 A5。',center,'看湖心航拍'],
+ ['A5 临湖平台','a5-back','A5 望湖','从平台往下看，楼后和湖畔各有一条红砖路，水面从树冠之间露出来。',center,'看湖心航拍'],
+ ['A5 球场侧草坪','a5-courts','A5 球场侧','穿过草坪上台阶，回头能看见低矮的棕榈、球场边的树列和跑道。',sportsAir,'看体育区航拍'],
+ ['教学区环湖步道','east-bank','环湖步道','沿水边往球场方向走。湖在左侧，右边的草坡上是教学楼。',center,'看湖心航拍']
+],[
+ ['教学楼前棕榈道','palms','棕榈步道','从 A3 往 A2 走。红砖小道沿楼前转弯，另一侧是浅色石板路。',photo+'校园原始照片/校园参考图05.jpg','看棕榈道实拍'],
+ ['球场红砖路','court','球场红砖路','沿围网外的树荫往田径场走，草地和砖路之间有一道浅色路缘。',sport+'球场与红砖路.jpg','看球场实拍'],
+ ['凌云 LY3 门前','ly3-front','LY3 门前','沿斜铺的红砖走，右边是通往底层入口的台阶。', 'https://vt.xmu.edu.my/?scene=66d00b0a88c80b7d48cac2ca','看学校全景'],
+ ['B1 大台阶','b1-steps','B1 大台阶','按住 W，从灰砖广场沿宽阶走到红砖柱前。也可以选自动带路，反向走下台阶。',sport+'大台阶与红砖柱.jpg','看台阶实拍'],
+ ['球场间小路','court-link','球场之间','从两片球场之间往体育馆走，沿路可以看清树根和分枝。',sport+'球场围网与林荫.jpg','看围网实拍'],
+ ['田径场旁步道','trackside','田径场旁','左侧是围网，右侧是跑道。这里沿用原路，铺砖细节参照相邻球场。',sport+'球场与红砖路.jpg','看邻近铺砖']
+],[
+ ['湖畔砖路','lakeside','湖畔步道','沿着红叶树篱和垂柳，走向草坪边的岔路。'],
+ ['红桥南端花箱','bridge-exit','桥头花箱','面向教学区，按 W 穿过两只花箱。左侧也能走。选下方带路，可沿红砖路上坡到 A3。',center,'校方航拍'],
+ ['芙蓉湖红桥','bridge','红桥','向教学区走，低位灯在两侧栏脚内缘。过桥后沿步道走到花箱。','红桥实拍对照.html','实拍与旧版'],
+ ['草坪小道','grove','草坪小道','穿过两侧的草地，沿窄路走向教学区。'],
+ ['教学区林荫道','avenue','林荫道','从树荫下沿红砖路前行，走向 A1 教学楼。'],
+ ['D6门前环路','d6-front','D6 环路','面向 D6，绕过正中红砖墙，从两边玻璃门进底层餐厅。上楼走右侧外梯。','https://vt.xmu.edu.my/?scene=66b988ae79c2097a319aeae5','看学校全景']
+]];
+const indoor=[[["A1 采光厅", "atrium1", "A1 天窗", "穿过采光厅，到广场右转，沿红砖路经过矮桩，再顺弯道去音乐厅。", "cross1", "湖侧穿到广场", "reverse1", "反向穿楼"], ["A2 教学楼", "atrium2", "A2 教学楼", "G 层左侧是示范教室。梯口待核实，可切换到 1F 走回廊。", "cross2", "湖侧穿到广场", "reverse2", "反向穿楼"], ["A3 百姓大楼", "atrium3", "A3 大厅", "G 层公共大厅可以穿楼。咖啡厅在临湖一侧，按 E 可带路。湖侧上 1F 的上段为拟合，待核实。", "cross3", "湖侧穿到广场", "reverse3", "反向穿楼"], ["A4 临湖台阶", "pass4", "A4 台阶", "从湖侧直穿 G 层到广场。梯口待核实，可切换到 1F 走回廊。", "cross4", "湖侧穿到广场", "reverse4", "反向穿楼"], ["A5 工程实训楼", "atrium5", "A5 天窗", "穿过 G 层可到广场。梯口待核实，可切换到 1F 走回廊。", "cross5", "湖侧穿到广场", "reverse5", "反向穿楼"], ["从 A1 走到 A5", "gallery", "楼间连廊", "沿四段有顶连廊穿过五栋楼，途中可随时用 WASD 接管行走。", "arcade", "走到 A5", "arcade-back", "从 A5 走回"]], [["A1 侧门与长椅", "class-door", "教室门口", "长椅靠墙，入口和后排过道留空。室内陈设为步行示意。", "a1-hall", "从湖侧去音乐厅"], ["A2 智慧教室", "class-aisle", "智慧教室", "沿后排通道走到侧门，再经采光厅出楼。教室位置为模型示意。", "cross2", "穿过 A2"], ["A1 阶梯教室", "a1-upstairs", "楼上教室", "沿过道下到讲台侧门，出门经回廊可下楼。教室位置为模拟。", "cross1", "穿过 A1"], ["陈华春音乐厅", "hall-front", "音乐厅前", "点「从 A1 走来」，出 A1 到广场右转，经过三根矮桩后顺弯道走。门前接线为模拟，按 E 可去舞台。", "a1-hall", "从 A1 走来", "hall-a1", "走回 A1"], ["从后排看舞台", "hall-seats", "观众席", "按 E 可沿过道走到舞台、前厅或 A1。座位排距为模拟。", "hall-stage", "从正门去舞台"], ["从舞台回望", "hall-podium", "舞台", "按 E 选「步行至音乐厅前厅」，沿侧边台阶穿过观众席，从后排出口回到前厅。", "hall-a1", "从前厅回 A1"]]];
+groups.unshift(...indoor.map((group,j)=>group.map(([name,hash,label,note])=>[name,hash,label,note,...(j?[]:['https://news.xmu.edu.cn/info/1771/483251.htm','校方照片'])])));
+const stairs=[["A3 中央弧梯", "a3-stairs", "A3 木梯", "从图书馆 1F 进场，两侧木梯都通往 2F。同层按 E 还能接着走上 3F。", "a3-climb", "沿弧梯上 2F", "a3-descend", "沿弧梯回 1F", "https://linc.xmu.edu.my/library-floor-plan/", "楼层图", "cross3"], ["A1 折返楼梯", "a1-stairs", "A1 上楼", "从梯脚起步，到平台转身再上一段。出防火门后靠左，前方的门是关着的。", "a1-climb", "从天窗带路上楼", "a1-descend", "下楼回 G 层", "https://news.xmu.edu.cn/info/1771/483251.htm", "校方照片", "cross1"], ["A1 天井回廊", "a1-loop", "A1 回廊", "沿天井外圈走到阶梯教室。门位为模拟，按 E 可沿楼梯走回 G 层。", "a1-door", "看示范教室入口", "a1-upstairs", "进入教室", "https://www.maverickengineers.com/xmuacademicblocksa1a2a4a5", "楼层资料", "reverse1"], ["A3 西阅览长廊", "a3-west", "西侧楼梯", "从 2F 中庭向西走到书墙。靠窗的窄阶上楼，旁边的宽阶用来坐。级数为估算。", "a3-west-up", "西侧上 3F", "a3-west-down", "从 3F 下楼", "https://vt.xmu.edu.my/?scene=65a4a9a13fa796616b3ff6d1", "西廊实景", "cross3"], ["A3 东阅览长廊", "a3-east", "东侧楼梯", "从 2F 中庭向东走，穿过书墙中央的开口。两端窄阶都能走上楼，级数为估算。", "a3-east-up", "东侧上 3F", "a3-east-down", "从 3F 下楼", "https://vt.xmu.edu.my/?scene=65a0ea4a3fa79625dc3fe74e", "东廊实景", "cross3"], ["A3 三楼阅览廊", "a3-third", "A3 三楼", "靠玻璃栏杆走到走廊尽头，转向外侧楼梯。按 E 可以下楼回到中庭。", "a3-west-down", "下到 2F 中庭", "a3-deck", "看中央梯口", "https://vt.xmu.edu.my/?scene=65a7545f3fa7965ffb4006d0", "三楼实景", "reverse3"]];
+stairs.unshift(['LY3 餐厅楼梯','ly3-stairs','LY3 上楼','面向 KK，左右两侧都有楼梯。按 E 选一侧上楼。上段和 1F 接口为模拟，通往 2F 的路线待核实。','ly3-climb','从 KK 上 1F','ly3-descend','下楼回 KK','https://vt.xmu.edu.my/?scene=66c46925b0178b627b5cd4b6','餐区全景','ly3-stairs']);
+stairs.unshift(['A3 公共大厅','a3-common','G 层大厅','从弧形木格栅中间穿过大厅，走向湖边，右手边是 ZUS 点单方向。按 E 选步行带路。横廊两端通往 A2 和 A4。','a3-coffee','看咖啡厅','a3-entry','切换到图书馆 1F','https://vt.xmu.edu.my/?scene=66d032f3c09b36d6dafe435b','官网 G 层全景','cross3'],
+ ['A3 临湖咖啡厅','a3-coffee','G 层咖啡厅','穿过公共大厅，面向湖，ZUS Coffee 的点单处在右手边。按 E 可以原地转向。座椅位置按实景拟合。','a3-order','看右侧点单方向','reverse3','从广场穿楼','https://vt.xmu.edu.my/?scene=66d032f3c09b36d6dafe435b','官网 G 层全景','cross3'],
+ ['A3 点单方向','a3-order','ZUS 点单方向','站在公共通道，视线已从湖面转向右侧。选择「从广场走来」可穿过六柱门廊和大厅。隔着玻璃可以看到柜台，具体位置按实拍拟合。','a3-order-walk','从广场走来','a3-coffee','转回湖面','https://www.xmu.edu.my/campus-life/accommodation-services','校方楼层目录','a3-order-walk'],
+ ['A3 图书馆入口','a3-entry','1F 玻璃门','面向黑框玻璃门，按 W 穿过中央开口。两侧玻璃有阻挡。出玻璃门可沿两侧楼梯走回 G 层。','a3-lobby','回看入口','a3-stairs','看对面梯脚','https://vt.xmu.edu.my/?scene=65a4a9a13fa7961f2f3ff6d2','官网入口全景','cross3'],
+ ['A3 一楼外窗','a3-window','1F 湖侧外窗','背对图书馆玻璃门，透过中间一扇窗看向湖侧绿地。近处横梁和窗格仍会挡住部分视线。外窗无法穿过，按 E 可转身看入口。','a3-entry','转身看入口','a3-lobby','切换到大厅','https://vt.xmu.edu.my/?scene=65a4a9a13fa7961f2f3ff6d2','校方入口全景','cross3'],
+ ['A3 环形自习台','a3-ring','2F 自习台','从西侧面向中庭，白色弧形长台前是浅色座椅。按 W 靠近，椅背会挡住去路。座位数量与间距按模型拟合。','a3-landing','看二层梯口','a3-stairs','切换到一楼梯脚','https://vt.xmu.edu.my/?scene=65a4a9a17075a533c863dc60','校方 2F 西侧','cross3'],
+ ['A3 二楼梯口','a3-landing','2F 弧梯平台','两侧木梯汇入同一平台，木饰面上方是白色栏板。按 E 可选择一侧下到一楼。','a3-ring','看环形自习台','a3-stairs','切换到一楼梯脚','https://vt.xmu.edu.my/?scene=65a0ea497075a5ac2563ce61','校方 2F 北侧','cross3'],
+ ['A3 一楼大厅','a3-lobby','1F 大厅','从中庭回看入口，右边是 IT 服务区，左边是休息区。转身绕过中庭到木梯前，按 E 可带路。','a3-entry','玻璃门外','a3-stairs','切换到梯脚','https://vt.xmu.edu.my/?scene=659b6f693fa79620f13fc825','官网大厅全景','cross3']);
+const libraryViews=[["图书馆湖侧拱廊", "a3-arcade", "A3 湖侧外廊", "沿灰色铺地向前，左边是连续石拱，右边是图书馆弧形门楣。按住 W 向前，拖动画面转向。", "a3-arches", "到拱廊东端", "a3-sign", "看馆名"], ["图书馆拱廊尽端", "a3-arches", "G 层端拱", "尽头是三道高拱。向左转，可沿咖啡店一侧的外廊走到侧门。", "a3-sign", "回到馆名下", "a3-arcade", "看长廊"], ["图书馆弧形门楣", "a3-sign", "G 层馆名", "沿中轴走进公共大厅。沿外廊走到两端可见楼梯，接入 1F 的上段为拟合。", "a3-entry", "切换到一楼", "a3-cafe", "走近咖啡柜台"], ["图书馆咖啡柜台", "a3-cafe", "G 层咖啡柜台", "右侧玻璃后有点单屏、菜单和柜台。位置按照片与原有家具估算。玻璃隔断止步。", "a3-common", "回公共大厅", "a3-sign", "看入口"], ["图书馆二楼环台", "a3-commons", "2F 环形自习台", "向前走近白色环台，两侧可以绕行。抬头看木格栅和上层书廊。", "a3-stacks88", "看新书展示墙", "a3-oak", "切换到三楼"], ["图书馆新书展示", "a3-stacks88", "2F 展示书墙", "面对西侧展示书墙，背后是数字屏。灰色软凳按照片分作两对。", "a3-media", "看长屏", "a3-commons", "看环台"], ["图书馆展廊", "a3-media", "2F 展廊", "木条吊顶下的长屏与成对座墩。", "a3-stacks88", "看书墙", "a3-commons", "看环台"], ["图书馆弧形书廊", "a3-oak", "3F 阅览长桌", "沿书架和长桌之间的通道，边走边转向，能绕中庭一圈。", "a3-bench", "看另一侧软座", "a3-windows", "看窗边长桌"], ["图书馆休息席", "a3-bench", "3F 软座", "书架与白色栏板之间有分段深色坐垫和浅木小桌。", "a3-oak", "看弧形桌", "a3-windows", "看窗边长桌"], ["图书馆窗侧长桌", "a3-windows", "3F 窗边座位", "沿长桌前的通道前行，左边是通高窗与玻璃栏杆，右边是彩色方凳。", "a3-oak", "回到书廊", "a3-commons", "看二楼环台"]];
+libraryViews.unshift(
+ ['从红桥走进图书馆','library-loop','红桥至图书馆','沿红砖路到石阶，穿过两道玻璃门，向右绕外廊，经过咖啡店，从侧门回到大厅。视高 1.70 米。','library-inside','从门前出发','bridge-a3','只到大厅'],
+ ['图书馆穿厅绕廊','library-inside','从门前绕一圈','从湖侧台阶顶出发，走过木格栅，出门右转。可以随时暂停，用 W A S D 自己走。','library-loop','从红桥出发','a3-arcade','查看湖侧外廊']);
+libraryViews.splice(2,0,
+ ['靠近座位坐下','a3-seat','2F 坐下体验','走近圆凳，按 C 或点「坐下」。坐下后可转头，按 C、点「起身」或移动即可站起。','a3-ledge','试坐环桌椅','a3-bench','看三楼软座','二楼梯口对照.html','实拍与旧版','cross3'],
+ ['二楼双梯汇合处','a3-notch','2F 梯口全貌','从木地板一侧看两段白色环台如何在梯口收住。正中是实体栏板，楼梯向左右两侧下行。','a3-cheek','看梯口端板','a3-ledge','看桌下结构','二楼梯口对照.html','实拍与旧版','cross3'],
+ ['环桌端板与梯口','a3-cheek','2F 平台侧面','近看木饰面端板，沿平台两侧可下到一楼。','a3-notch','退回看全貌','a3-stairs','看一楼梯脚','二楼梯口对照.html','实拍与旧版','cross3'],
+ ['弧桌与支腿','a3-ledge','2F 自习座','从侧面看白色悬挑桌板、桌下支腿和椅背。沿椅背外侧可绕行。','a3-ring','正面看环台','a3-notch','转到梯口','二楼梯口对照.html','实拍与旧版','cross3']);
+libraryViews.splice(3,0,
+ ['西南阅览区','a3-sw','3F 西南角','三对高背椅朝向长窗。走近椅子，按 C 或点「坐下」。转头看看窗外，再按一次或移动即可起身。','a3-pairs','正对黄椅','a3-sw-end','从白柱回看','西南阅览区对照.html','对照实景','cross3'],
+ ['西南高背椅','a3-pairs','3F 红黄座椅','从过道走近黄椅。起身后会回到坐下前的位置。','a3-sw','回看三对椅子','a3-sw-end','到白柱旁','西南阅览区对照.html','对照实景','cross3'],
+ ['白柱旁的书架','a3-sw-end','3F 柱边','沿木地板向前，红黄座椅后面是灰砖和低书架。','a3-sw','看窗边长桌','a3-pairs','到黄椅旁','西南阅览区对照.html','对照实景','cross3'],
+ ['宽阶坐垫','a3-tier-seat','2F 西侧书墙','在窄阶上靠近彩色坐垫，按 C 或点「坐下」。起身后回到刚才那一级。','a3-east-chair','到窗边白椅','a3-sw','到三楼西南角','西南阅览区对照.html','对照实景','cross3'],
+ ['长廊白椅','a3-east-chair','2F 东侧长窗','从过道靠近白椅，坐下后面向长窗。按 C、点「起身」或移动就能站起来。','a3-tier-seat','到宽阶坐垫','a3-sw','到三楼西南角','西南阅览区对照.html','对照实景','cross3']);
+libraryViews.unshift(
+ ['湖侧上楼','library-up98','G 层上 1F','从三拱旁上楼，到白墙前左转，再上六级去一楼玻璃门。转角、级数和上段接法是模型拟合，待核实。','library-down98','走下楼','library-right98','另一侧上楼'],
+ ['外廊闭环','library-circuit98','G 层外廊一圈','从馆名下出发，沿咖啡店、广场横廊和另一端三拱走回原地。','library-g98','从厅内绕行','library-up98','沿楼梯上楼'],
+ ['穿厅到侧门','library-g98','穿厅绕行','从湖侧玻璃门进，绕过弧形格栅，从广场侧出来，经咖啡店侧门回到大厅。','library-circuit98','四面外廊','library-up98','上到一楼'],
+ ['湖侧下楼','library-down98','1F 回 G 层','从一楼玻璃门出发，走下短梯后右转，沿两段台阶回到外廊。上段转角和六级短梯为模型拟合，待核实。','library-up98','从楼下出发','library-circuit98','从外廊出发'],
+ ['另一端楼梯','library-right98','咖啡店侧上楼','从咖啡店一端三拱旁起步，沿玻璃栏板上楼，穿过玻璃门到一楼大厅。上段按对侧拟合，待核实。','library-up98','对侧楼梯','library-g98','穿过大厅']);
+for(const r of libraryViews.slice(0,5)){r[8]='门廊与楼梯对照.html';r[9]='30 组夜拍对照'}
+for(const r of libraryViews)if(r[1]==='library-up98'||r[1]==='library-down98'){r[8]='湖侧梯口对照.html';r[9]='梯口四帧对照'}
+libraryViews.splice(5,0,...[["东侧白色阶座", "a3-fan", "1F 弧形阶座", "面向白色弧墙，两端各有一段窄阶。沿座席前方或从侧阶靠近后可坐下。", "a3-stairs", "到中庭旋梯", "a3-tree", "看二楼东侧", "馆内实景对照.html", "对照实拍", "cross3"], ["知识树休息区", "a3-tree", "2F 东侧展廊", "从环台面向东长廊，左手是书墙，右手是知识树。走到红黑转椅边可坐下。", "a3-siku", "转向四库全书", "a3-media", "到西侧长屏", "馆内实景对照.html", "对照实拍", "cross3"], ["四库全书书墙", "a3-siku", "2F 东侧书墙", "面对书墙，出口标记和窄阶在右手。画面中的书脊颜色按照片分组。", "a3-tree", "回看知识树", "a3-east", "到东长廊", "馆内实景对照.html", "对照实拍", "cross3"], ["南侧临栏白桌", "a3-southdesk", "3F 南侧自习区", "玻璃栏杆在左侧。沿白桌间的过道走到白柱下，另一端有灰砖休息区。", "a3-painting", "到画廊", "a3-northdesk", "看北侧自习桌", "馆内实景对照.html", "对照实拍", "cross3"], ["画廊阅读区", "a3-painting", "3F 高背椅", "灰砖区以船画和两排编织灯定位，靠近深色高背椅可坐下。画作仅示意。", "a3-counter", "转向窗边高凳", "a3-southdesk", "回看白桌", "馆内实景对照.html", "对照实拍", "cross3"], ["南窗转角", "a3-counter", "3F 临窗高凳", "从转角沿木地板向回看，白柱两边分别是高凳和船画休息区。", "a3-painting", "看画廊", "a3-southdesk", "沿窗看白桌", "馆内实景对照.html", "对照实拍", "cross3"], ["北侧窗边长桌", "a3-northdesk", "3F 临窗阅读区", "长桌朝向玻璃栏杆，右手是开架书区和方凳。", "a3-southdesk", "看南侧白桌", "a3-oak", "到环形阅览区", "馆内实景对照.html", "对照实拍", "cross3"]]);
+libraryViews.unshift(
+['广场双门', 'a3-day-doors', 'A3 · 广场双门', '从横廊走向两组玻璃门，左右各可通行。', 'a3-day-lake', '下一个视角', 'a3-day-wood', '上一个视角', 'A3门厅对照.html', '实拍对照'],
+['湖侧入口', 'a3-day-lake', 'A3 · 湖侧入口', '左右门扇按广场侧对称补全。', 'a3-day-coffee', '下一个视角', 'a3-day-doors', '上一个视角', 'A3门厅对照.html', '实拍对照'],
+['ZUS 与轨道灯', 'a3-day-coffee', 'A3 · ZUS 与轨道灯', '沿窗望向 ZUS，圆形吊顶在咖啡店一侧。', 'a3-day-sofa', '下一个视角', 'a3-day-lake', '上一个视角', 'A3门厅对照.html', '实拍对照'],
+['湖侧散座', 'a3-day-sofa', 'A3 · 湖侧散座', '灰色方凳、橙沙发与黄台。', 'a3-day-seats', '下一个视角', 'a3-day-coffee', '上一个视角', 'A3门厅对照.html', '实拍对照'],
+['广场窗边', 'a3-day-seats', 'A3 · 广场窗边', '窗边的低沙发和白色小圆桌。', 'a3-day-screen', '下一个视角', 'a3-day-sofa', '上一个视角', 'A3门厅对照.html', '实拍对照'],
+['格栅与黑框门', 'a3-day-screen', 'A3 · 格栅与黑框门', '沿格栅去侧门，右侧可见卫生间凹口。', 'a3-day-lift', '下一个视角', 'a3-day-seats', '上一个视角', 'A3门厅对照.html', '实拍对照'],
+['GF 双电梯', 'a3-day-lift', 'A3 · GF 双电梯', '尽头出口外接路线未核实。', 'a3-day-five', '下一个视角', 'a3-day-screen', '上一个视角', 'A3门厅对照.html', '实拍对照'],
+['5F 中庭', 'a3-day-five', 'A3 · 5F 中庭', '分段黄座可坐，向远端左侧走去临窗木廊。', 'a3-day-turn', '下一个视角', 'a3-day-lift', '上一个视角', 'A3门厅对照.html', '实拍对照'],
+['5F 转角', 'a3-day-turn', 'A3 · 5F 转角', '左侧通道通往木廊，连接位置按照片推测。', 'a3-day-wood', '下一个视角', 'a3-day-five', '上一个视角', 'A3门厅对照.html', '实拍对照'],
+['临窗木廊', 'a3-day-wood', 'A3 · 临窗木廊', '玻璃栏杆和绿植在左，办公室百叶在右。楼层归属按相邻照片推测。', 'a3-day-doors', '下一个视角', 'a3-day-turn', '上一个视角', 'A3门厅对照.html', '实拍对照'],
+);
+stairs.unshift(...libraryViews);
+indoor.unshift(stairs);
+groups.unshift(stairs.map(([name,hash,label,note,,,,,url,ref])=>[name,hash,label,note,url,ref]));
+const el=s=>document.querySelector(s);
+const rides=[["从湖上看凌云", "ly2-air", "凌云航拍", "LY2 在 LY3 左侧、小巨蛋后方。空格上升，Q 下降，F 在空地降落。按 G 可以回到楼前的红砖路。", "https://vt.xmu.edu.my/?scene=66bd7a229ff91861d919a3b7", "校方航拍"], ["从 LY3 望向 LY2", "ly2-front", "楼前砖路", "背对 LY3 向右看，左手是小巨蛋，右前方是 LY2。按住 Shift 加速，按 M 打开步行地图。", "https://vt.xmu.edu.my/?scene=66d00b0a88c80b7d48cac2ca", "门前实景"], ["走近 LY2", "ly2", "走近 LY2", "从红砖路尽头看凌云二号楼。点击画面锁定鼠标，按 Esc 释放。导航落点在楼旁，入口待核实。", "https://vt.xmu.edu.my/?scene=66d00b0a88c80b7d48cac2ca", "门前实景"], ["沿湖骑行", "ly2-bike", "第一人称骑行", "沿砖路经过 LY3 门前，按 W 前进，Shift 加速。E 下车。", "https://vt.xmu.edu.my/?scene=66d00b0a88c80b7d48cac2ca", "门前实景"], ["俯瞰小巨蛋", "ly2-flight", "自由飞行", "WASD 平移，空格上升，Q 下降，Shift 加速。按 F 检查落点，G 返回起飞处。", "https://vt.xmu.edu.my/?scene=66bd7a229ff91861d919a3b7", "校方航拍"]];
+groups[7].push(['南门进校','south-gate','南门进校','从校名石刻正对面出发，向右绕过喷泉，从岗亭旁进入。自动带路经过草坪旁的步道和主阶，抵达 A3 柱廊。通行以现场为准。','https://vt.xmu.edu.my/static/media/asset/tdGFh24kRdLohRlbvqnz.jpg','校方实拍']);
+groups[3].push(['小巨蛋白桥','white-bridge','小巨蛋白桥','站在舞台上，按住 W 走过凌云侧白桥，下几级台阶到环形步道。按 S 可原路退回。',stage,'校方舞台全景']);
+groups[7].push(['D6 底层门廊','d6-gf','D6 底层','面向食堂，站在正中砖墙右边。按 W 进门，按 S 退回柱廊。两侧玻璃门按开放状态模拟。','https://vt.xmu.edu.my/?scene=66c4648d8dd7123b4379356f','校方底层全景']);
+groups[7].push(['红桥宿舍侧岔路','red-north','红桥岔路','身后是红桥。按 W 沿红砖路上行，转身可看桥头花箱。自动带路从桥上出发，绕过灌木到 D6 底层。',center,'校方航拍']);
+groups[7].push(['车位后的红砖路','d23','D3 到 D2','从 D3 门外走向 D2，沿车位后方的红砖步道前进。两端均停在楼外。','https://vt.xmu.edu.my/?scene=66b988ae79c2097a319aeae5','校方全景']);
+groups[7].push(['D2 宿舍楼前','d2','D2 宿舍','沿浅色路沿之间的红砖小道走向 D2 长翼。导航在楼外结束。','https://vt.xmu.edu.my/?scene=66b988ae79c2097a319aeae5','D6 门前全景']);
+groups[7].push(['D3 宿舍门外','d3','D3 宿舍','从 D6 门前步道转入红砖支路，按 W 靠近 D3 门廊，按 S 后退。导航在门外结束。','https://vt.xmu.edu.my/?scene=66b5e5a079c2094e849ad2cf','校方航拍']);
+groups[7].push(['东门内侧','east','东门内侧','回头看橙瓦岗亭。沿 B1 旁的浅色铺装走到大台阶，也可沿红砖路绕至楼侧。导航止于校内。','https://vt.xmu.edu.my/?scene=66b5e5a079c2094e849ad2cf','校方航拍']);
+groups[7].push(['LY5 楼前步道','ly5','LY5 到红桥','沿楼前横路走到 LY5 和 D4 之间，向湖面转弯，经过长亭旁的草坪抵达红桥。起点在楼外。',center,'校方中心航拍']);
+groups[7].push(['长亭东端','ly5-end','长亭东端','沿红砖步道向前，左边的绿篱遮住亭端。走过绿篱后从柱间转进亭内。',center,'校方中心航拍']);
+groups[7].push(['东门方向车道','east-parking','东门方向车道','朝东门看，左侧是停车带，右侧沿楼有一排棕榈。可走右侧人行道。','https://vt.xmu.edu.my/?scene=66b5e5a079c2094e849ad2cf','校方 D 区航拍']);
+groups[7].push(['LY5 湖边长亭','ly5-porch','湖边长亭','从亭下望向草坪和湖岸步道，右手边通向红桥。柱距和高度按照片拟合。',center,'校方中心航拍']);
+groups[7].push(['LY4 侧院门廊','ly4','LY4 门廊','从 LY4 和 LY5 之间的步道拐进楼前铺地。四根白柱后是内退玻璃面，导航停在檐下。','https://www.xmu.edu.my/sites/default/files/2025-12/Accommodation%20Photobook%202025.pdf#page=6','校方住宿图册']);
+groups[7].push(['LY5 楼前雨棚','ly5-front','LY5 雨棚','从 D4 一侧的公共步道走到弧形雨棚下。真实门槛未核实，路线只到室外。去红桥仍从原来的楼前横路出发。','https://vt.xmu.edu.my/?scene=66b5e5a079c2094e849ad2cf','D 区全景']);
+rides.push(["LY2 侧面草坪","ly2-side","沿草坪绕树","面向枝叶较低的树。按住 W 接近树冠，向右横移绕开低枝，再沿楼侧走。这里是模型草地，楼前铺装请选「走近 LY2」。","",""]);
+rides.push(["国际学术交流中心","iaec","交流中心","站在陈华春音乐厅旁的步道上，抬头看三段转折的屋顶。这里是外观观察点，入口位置待核。","https://vt.xmu.edu.my/?scene=66978e58642a55953850aae5","校方航拍"]);
+rides.push(["凌云二号楼檐下","ly2-roof","LY2 红梁与栏杆","从楼外悬停观察檐下。按 G 回到楼前步道。","凌云二号楼对照.html","实拍与旧版"]);
+rides.push(['红桥栏脚','redlight-edge','红桥低位灯','沿红色栏脚看内侧灯罩。拖动视角，按 W 走动。','红桥实拍对照.html','实拍与旧版']);
+groups.push(rides);
+// Each named view and both navigation pages use this same route key.
+const viewRoutes={
+ "a3-common": "cross3", "a3-coffee": "cross3", "a3-order": "a3-order-walk", "a3-ring": "cross3", "a3-landing": "cross3", "a3-window": "cross3", "a3-entry": "cross3", "a3-lobby": "cross3",
+ "ly3-stairs": "ly3-stairs",
+ "a3-stairs": "cross3",
+ "a1-stairs": "cross1",
+ "a1-loop": "reverse1",
+ "a3-west": "cross3",
+ "a3-east": "cross3",
+ "a3-third": "reverse3",
+ "atrium1": "cross1",
+ "atrium2": "cross2",
+ "atrium3": "cross3",
+ "pass4": "cross4",
+ "atrium5": "cross5",
+ "gallery": "arcade",
+ "class-door": "a1-hall",
+ "class-aisle": "cross2",
+ "a1-upstairs": "cross1",
+ "hall-front": "a1-hall",
+ "hall-seats": "hall-stage",
+ "hall-podium": "hall-a1",
+ "ly-leave": "ly-island",
+ "ly-stairs": "ly-island",
+ "ly-verge": "ly-island",
+ "ly-turn": "ly-island",
+ "ly-lower": "ly-island",
+ "ly-foot": "island-ly",
+ "white-bridge": "white-out",
+ "ly2-air": "ly2",
+ "ly2-front": "ly2",
+ "ly2": "ly2",
+ "ly2-bike": "ly2",
+ "ly2-flight": "ly2",
+ "ly2-side": "ly2",
+ "iaec": "iaec",
+ "ly4": "ly4-in",
+ "ly5-front": "ly5-in",
+ "d23": "d3-d2",
+ "d2": "d6-d2",
+ "ly5": "ly5-red",
+ "east": "east-b1",
+ "d3": "d6-d3",
+ "red-north": "red-d6",
+ "d6-gf": "d6-in",
+ "south-gate": "gate-a3",
+ "b1-steps": "b1-up",
+ "doorway-a1": "cross1",
+ "bridge-exit": "a3",
+ "a3-rise": "a3",
+ "library-out": "a3",
+ "island-slope": "island",
+ "island-top": "island",
+ "island-toe": "island-up",
+ "ly2-chase": "ly2",
+ "bridge-a3": "a3",
+ "island-down": "island",
+ "island-up": "island-up"
+};
+groups[7].push(['西文书库','54','A3 西文书区','从西北翼的高窗和书架前出发。点「进入 3D」，沿右侧通话间外走道前行，或从左侧窗边绕进架间。仅展示这段书区。','https://vt.xmu.edu.my/?scene=65a7545f3fa79672544006d8','校方西北翼全景']);
+groups[7].push(['泳池出发台','pool-start','B1 泳池出发台','从圆顶房一侧沿黄色排水沟向前，左边是 8 至 1 号台，右边是临湖露台。泳池单独浏览，按 Q 返回楼外。','https://vt.xmu.edu.my/?scene=65e6e0e52b85c75d546f53e7','校方泳池前端']);
+groups[7].push(['泳池长边','pool-line','B1 泳池长边','沿重量训练室一侧看向泳池后端。救生椅处请靠左侧栏杆绕过，按 Q 返回楼外。','https://vt.xmu.edu.my/?scene=65e1982a7a73f247854dd3b8','校方泳池后端']);
+groups[7].push(['B1 便利店','80','B1 便利店','在白色货架前转身看收银台和黑框玻璃。打开店内全景，点「进入 3D」后按 W 行走。店内独立浏览，未连接楼外。','https://vt.xmu.edu.my/?scene=66c46a3a8dd712315d79361d','校方店内全景']);
+groups[0].push(['小巨蛋空舞台','isle-deck','小巨蛋空舞台','面向舞台后墙。按 W 走过空出的木地板，按 S 后退。',stage,'看校方全景']);
+groups[0].push(['草坡石板路','ly-stones','草坡石板路','从折返梯下方斜穿草地，走向白桥外梯上端。两端之间是带草缝的浅色石板。',ly,'看校方全景']);
+groups[0].push(['音乐岛侧绿篱','ly-x','音乐岛侧绿篱','面向湖，右侧为通往音乐岛的白桥外梯。沿 X 外侧的直梯走到滨湖路。',center,'看校方全景']);
+groups[0].push(['红桥侧绿篱','ly-m','红桥侧绿篱','从折返梯下方看末尾 M 旁的绿篱与直梯。楼梯位于绿篱外侧。',center,'看校方全景']);
+let views=groups[0];
+function show(i){
+ const [name,hash,label,note,source,title]=views[i];
+ const switcher=el('#approach'),campus=views===groups[1]&&i<5;
+ switcher.hidden=!campus;
+ if(campus){switcher.hash=i===0?'doorway-a1':i===2?'a3-entry':'a'+(i+1)+'-loop';switcher.textContent=i===0?'从门廊出发':i===2?'切换到图书馆 1F':'切换到 1F 回廊'}const compare=el('#compare');
+ const depth=!libraryViews.some(r=>r[1]===hash)&&!['isle-deck','ly-stones','ly-x','ly-m'].includes(hash)&&groups.indexOf(views)<3&&hash!=='ly3-stairs'&&hash!=='a3-common'&&hash!=='a3-coffee'&&hash!=='a3-order'&&hash!=='a3-ring'&&hash!=='a3-landing'&&hash!=='a3-window'&&hash!=='a3-entry'&&hash!=='a3-lobby';
+ const driving=views===rides,paired=driving&&i!==3&&hash!=="ly2-side"&&hash!=="iaec"&&hash!=="ly2-roof"&&hash!=="redlight-edge";
+ const ways=['palms','a3-rise','library-out','court','court-link','trackside'].includes(hash);
+ const east=hash==='east',dorm=hash==='d3',north=hash==='red-north',gf=hash==='d6-gf',white=hash==='white-bridge',gate=hash==='south-gate',bridgeExit=hash==='bridge-exit',a1Steps=hash==='doorway-a1';
+ compare.hidden=!ways&&!east&&!dorm&&!north&&!gf&&!gate&&!a1Steps&&!bridgeExit&&!paired&&!depth&&views!==groups[3];
+ el('#start').firstChild.textContent=driving?['从空中出发','从楼前出发','步行出发','开始骑行','自由飞行','从草坪出发','从步道看交流中心','从檐外观察','从桥面出发'][i]:'第一人称出发';
+ if(hash==='54')el('#start').firstChild.textContent='打开书区全景';
+ if(hash==='80')el('#start').firstChild.textContent='打开店内全景';
+ function compareWithPrevious(before){
+  el('#landscape').src=(before?(ways?'41版 · ':east?'40版 · ':dorm?'39版 · ':north?'38版 · ':gf?'37版 · ':white?'36版 · ':gate?'35版 · ':a1Steps?'33版 · ':bridgeExit?'32版 · ':paired?'31版 · ':depth?'30版 · ':'上版 · '):'')+name+'.jpg';
+  compare.setAttribute('aria-pressed',String(before));
+  compare.textContent=before?'正在看上版 · 返回新版':ways?'对比第 41 版':east?'对比第 40 版':dorm?'对比第 39 版':north?'对比第 38 版':gf?'对比第 37 版':white?'对比第 36 版':gate?'对比第 35 版':a1Steps?'对比第 33 版':bridgeExit?'对比第 32 版':paired?'对比第 31 版':depth?'对比第 30 版':'对比第 27 版';
+  el('p').textContent=before?ways?'同机位旧路面。点击返回新版，比较红砖铺法、路口白边和草坪。':east?'这一版的草地一直铺到 B1。点返回新版，查看外环弯道接入 B1 的路口。':dorm?'上版在这里看到的是两面外墙的夹角。点返回新版，可看见短翼正面和通往门廊的支路。':north?'旧版草地盖住岔路，浅色路缘穿过红砖路中间。点返回新版，查看接通后的路口。':gf?'旧版把门设在外沿正中。从这个位置看过去，原来的门廊被玻璃封住。':white?'旧版白桥的扶手悬在矮墙上方。靠近两侧行走时，人物会在桥口被挡住。':gate?'第三十五版的岗亭紧靠铁门，挡住两侧。返回新版，查看喷泉右侧留出的通道。':a1Steps?'第三十三版的最高一级贴着盆栽。返回新版，可见台阶和柱脚之间留出了平台。':bridgeExit?'第三十二版的左花箱靠近路中央。返回新版，比较两只花箱中间和路缘旁的空隙。':paired?'第三十一版的同一机位。切换对照，查看 LY2 与小巨蛋、LY3 的相对位置和楼前铺地。':depth?'第 30 版的同一机位。点击返回新版，比较窗洞、扶手和座椅交界处的阴影。':'第二十七版的同一位置。选「外梯回望」，对比之前的等距台阶和这次加宽的平台。':note;
+ }
+ compare.onclick=()=>compareWithPrevious(compare.getAttribute('aria-pressed')!=='true');
+ compareWithPrevious(false);
+ el('#idx').textContent=String(i+1).padStart(2,'0')+'　/　'+String(views.length).padStart(2,'0');
+ el('h1').textContent=name;
+
+ el('#start').hash=hash;const spec=indoor[groups.indexOf(views)]?.[i];
+ const rev=el('#reverse');rev.hidden=!spec?.[6];
+ if(!rev.hidden){rev.hash=spec[6];rev.textContent=spec[7]}
+ const b1=hash==='b1-steps';
+ if(b1){rev.hidden=false;rev.hash='b1-down';rev.textContent='从平台下阶'}
+ if(gate){rev.hidden=false;rev.hash='a3-gate';rev.textContent='从 A3 回南门'}
+ if(white){rev.hidden=false;rev.hash='white-in';rev.textContent='从岸边上舞台'}
+ if(gf){rev.hidden=false;rev.hash='d6-out';rev.textContent='从餐厅回环路'}
+ if(north){rev.hidden=false;rev.hash='d6-red';rev.textContent='从 D6 回红桥'}
+ const lyFront=hash==='ly4'?'ly4':hash==='ly5-front'?'ly5':'';
+ if(lyFront){rev.hidden=false;rev.hash=lyFront+'-out';rev.textContent='从檐下回步道'}
+ if(hash==='d23'){rev.hidden=false;rev.hash='d2-d3';rev.textContent='从 D2 回 D3'}
+ if(hash==='d2'){rev.hidden=false;rev.hash='d2-d6';rev.textContent='从 D2 回环路'}
+ if(dorm){rev.hidden=false;rev.hash='d3-d6';rev.textContent='从 D3 回环路'}
+ if(east){rev.hidden=false;rev.hash='b1-east';rev.textContent='从 B1 回东门'}
+ if(hash==='ly5'){rev.hidden=false;rev.hash='red-ly5';rev.textContent='从红桥回 LY5'}
+ const guide=lyFront?[lyFront+'-in','沿步道走到檐下']:hash==='d23'?['d3-d2','从 D3 去 D2']:hash==='d2'?['d6-d2','从 D6 去 D2']:hash==='ly5'?['ly5-red','从 LY5 走到红桥']:east?['east-b1','走到 B1 大台阶']:dorm?['d6-d3','从 D6 去 D3']:north?['red-d6','从红桥走到 D6']:gf?['d6-in','从环路进餐厅']:white?['white-out','走到环形步道']:gate?['gate-a3','带我去 A3']:b1?['b1-up','上阶到柱廊']:a1Steps?['cross1','从湖侧穿过 A1']:bridgeExit?['bridge-a3','从红桥走到 A3']:spec?spec.slice(4,6):views===groups[3]?(i===5?['island-ly','从湖边走回 LY3']:['ly-island','全程自动带路']):{'island-top':['island-down','沿中央台阶下行'],'island-toe':['island-up','沿中央台阶上行'],'island-slope':['island-down','从坡顶自动下行'],'a3-rise':['bridge-a3','从红桥自动带路']}[hash];
+ el('#ascent').hidden=!guide;
+ if(guide){el('#ascent').hash=guide[0];el('#ascent').textContent=guide[1]+' →'}
+ el('nav a').hash=viewRoutes[hash]||'';
+ const ref=el('#source');
+ ref.hidden=!source||!/^https?:/.test(source);
+ if(source&&/^https?:/.test(source)){ref.href=source;ref.textContent=title+' ↗'}
+ else ref.removeAttribute('href');
+ [...el('.choice').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+}
+function selectGroup(n){
+ views=groups[n];
+ const row=el('.choice');
+ row.replaceChildren();row.style.setProperty('--count',views.length);
+ [...el('.switch').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+ views.forEach(([name,,label],i)=>{
+  const b=document.createElement('button'),im=new Image(),t=document.createElement('b');
+  im.alt='';im.src=name+'.jpg';t.textContent=label;b.append(im,t);b.onclick=()=>show(i);row.append(b)
+ });
+ show(0);
+}
+[...el('.switch').children].forEach((b,i)=>b.onclick=()=>selectGroup(i));
+function restoreView(){
+const requested=location.hash==='#ly2-chase'?'ly2-bike':location.hash.slice(1)||'library-loop';
+const tab=groups.findIndex(g=>g.some(v=>v[1]===requested));
+// A saved guided route can also arrive through the project launcher.
+if(tab<0 && (['a3-bookshelf','a3-side','se-air','se-turn','se-cross','se-path','se-a5','a3-air73','a3-air111','a3-order-walk','a3-coffee-walk','ly4-in','ly4-out','ly5-in','ly5-out','ly5-red','red-ly5','east-b1','b1-east','d3-d2','d2-d3','d2-b1','b1-d2','d6-d2','d2-d6','d6-d3','d3-d6','red-d6','d6-red','d6-in','d6-out','white-in','white-out','gate-a3','a3-gate','b1-up','b1-down','bridge-a3','a1','ly-island','island-ly','island-up','island-down'].includes(requested)
+ || indoor.some(section=>section.some(item=>item[4]===requested||item[6]===requested)))){
+ const target=new URL(el('#start').href);
+ target.hash=requested;location.replace(target.href);return;
+}
+selectGroup(tab<0?groups.length-1:tab);
+if(tab>=0)show(views.findIndex(v=>v[1]===requested));
+}
+window.addEventListener('hashchange',restoreView);
+restoreView();
+</script></body></html>
