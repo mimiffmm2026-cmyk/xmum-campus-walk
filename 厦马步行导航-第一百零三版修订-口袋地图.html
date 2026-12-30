@@ -226,7 +226,11 @@ function siteMetres(x,z,height=9.555){
  const setback=3.40*east*(spread-ramp((v+19.41)/1.55))+Math.sign(v)*reach*(1-side)*ease((v+62)/30)*(1-ease((v-33)/27));
  // A3 west service stair only. The central doorway's depth allowance
  // spans 1.55 chart units inside this stair. Keep 0.35 of 3.40 here.
- const stair=ease((-u-9.60)/1.16)*ease((u+24.20)/2.60)*
+ // End the west staircase displacement behind the solid return.
+ // Retain the landing and treads. Keep the G lake lights, posts and
+ // both continuous transoms on one plane up to the last mullion.
+ const glazing=(1-ease((-u-11.67)/.23))*ease((v+17.85)/.20)*(1-ease((height-13.16)/.45));
+ const stair=(1-glazing)*ease((-u-9.60)/1.16)*ease((u+24.20)/2.60)*
     ease((-v-15.50)/2.28)*ease((18.60-height)/1.45)*ease((height-8.90)/.30);
  const dzStair=3.05*stair*(ramp((-v-17.86)/1.55)-1.);
  return [x+c*(du+arcade)+s*(dv+setback+dzStair),z-s*(du+arcade)+c*(dv+setback+dzStair)];
@@ -256,7 +260,8 @@ vec3 siteMetric(vec3 p){
  dv+=3.40*east*(dot(sections,vec4(1.,2.,2.,1.))/6.-clamp((v+19.41)/1.55,0.,1.));
  float allowance=1.20*clamp((abs(v)-9.)/3.9,0.,1.)+3.40*clamp(v>0.?(v-13.95)/5.:(-v-17.86)/1.55,0.,1.);
  dv+=sign(v)*allowance*(1.-side)*smoothstep(-62.,-32.,v)*(1.-smoothstep(33.,60.,v));
- float stair=smoothstep(9.60,10.76,-u)*smoothstep(-24.20,-21.60,u)*
+ float glazing=(1.-smoothstep(11.67,11.90,-u))*smoothstep(-17.85,-17.65,v)*(1.-smoothstep(13.16,13.61,p.y));
+ float stair=(1.-glazing)*smoothstep(9.60,10.76,-u)*smoothstep(-24.20,-21.60,u)*
     smoothstep(15.50,17.78,-v)*(1.-smoothstep(17.15,18.60,p.y))*smoothstep(8.90,9.20,p.y);
  dv+=3.05*stair*(clamp((-v-17.86)/1.55,0.,1.)-1.);
  p.xz+=vec2(c*du+s*dv,-s*du+c*dv);return p;
