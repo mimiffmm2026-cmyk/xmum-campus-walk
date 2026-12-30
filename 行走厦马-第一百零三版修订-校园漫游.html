@@ -483,6 +483,7 @@ var campusBoot=(function(){
   try{start3d=sessionStorage.getItem('xmum-open')===ticket;sessionStorage.removeItem('xmum-open')}catch(e){}
  }
  route.searchParams.delete('once');
+ if(!route.hash&&route.searchParams.get('ride')==='1'){route.hash='bike';history.replaceState(null,'',route.href)}
  var lite=route.searchParams.get('lite')==='1'||(phone&&!start3d);
  if(ticket)history.replaceState(null,'',route.href);
  function request3D(url){
@@ -1499,7 +1500,13 @@ async function go(i,first=false){
   $('loading').textContent='全景未加载，请重试。';$('loading').hidden=false;
  }
 }
-window.onhashchange=()=>{let n=Number(location.hash.slice(1))-1;if(scenes[n]&&n!==current)go(n)};
+window.onhashchange=()=>{
+ const k=location.hash.toLowerCase(),n=Number(k.slice(1))-1;
+ if(scenes[n]){if(n!==current)go(n);return}
+ // A #bike link opened in the current tab does not create a new document.
+ // Re-read the start pose and the mobile 3D target on this named transition.
+ if(k!==viewKey&&(k==='#bike'||viewKey==='#bike'&&/^#[a-z]/.test(k)))location.reload();
+};
 function toggle(){document.body.classList.toggle('clear');queue()}
 $('all').onclick=()=>{cancelTravelInput();menu.showModal()};$('close').onclick=()=>menu.close();
 menu.onclick=e=>{if(e.target===menu){let b=menu.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)menu.close()}};
