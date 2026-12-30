@@ -5762,18 +5762,42 @@ function presentWorld(t){
  finally{steppingWorld=false}
  if(dirty)draw();
 }
-// A single missed refresh must not replay the whole unseen walk, turn or
-// bicycle ride in the next image. Keep normal intervals (including sustained
-// slow refresh rates) in real time. Do not affect linked movie playback.
+// Preserve the ordinary spike response. A second spike or a short burst
+// can only spend 1% of previously stable time, with at most 200 ms saved.
+// No skipped time is added to a later frame.
 let previousInterval=1/60,olderInterval=1/60;
+let regularTime=0,pairFrames=0,pairInterval=0,burstWindow=0,motionCredit=0;
 function motionInterval(elapsed){
+ if(elapsed<=0)return elapsed;
  const usual=Math.max(previousInterval,olderInterval);
- if(elapsed>0){olderInterval=previousInterval;previousInterval=elapsed}
- if(elapsed>=.05&&elapsed>usual*2.5)return Math.max(1/60,usual*1.5);
- return elapsed;
+ const fast=Math.min(previousInterval,olderInterval);
+ olderInterval=previousInterval;previousInterval=elapsed;
+ burstWindow=Math.max(0,burstWindow-elapsed);
+ if(elapsed<.05){
+  regularTime=Math.min(.25,regularTime+elapsed);
+  if(!burstWindow&&regularTime===.25)motionCredit=Math.min(.2,motionCredit+elapsed*.01);
+  if(pairFrames){pairFrames--;pairInterval=Math.max(pairInterval,elapsed)}
+  return elapsed;
+ }
+ const spike=elapsed>usual*2.5;
+ const baseline=spike?Math.max(1/60,usual*1.5):elapsed;
+ let target=baseline;
+ if(pairFrames&&elapsed>pairInterval*2.5){
+  burstWindow=1;
+  target=Math.min(baseline,Math.max(1/60,pairInterval*1.5));
+ }else if(!spike&&burstWindow&&fast<=1/30&&elapsed>fast*2.5&&elapsed>1/12){
+  target=1/12;
+ }
+ pairFrames=regularTime===.25&&spike?2:0;
+ pairInterval=usual;regularTime=0;
+ const cost=baseline-target;
+ if(motionCredit>=cost){motionCredit-=cost;return target}
+ const result=baseline-motionCredit;
+ motionCredit=0;return result;
 }
 function restartMotionClock(){
  previousInterval=olderInterval=1/60;
+ regularTime=pairFrames=pairInterval=burstWindow=motionCredit=0;
  fieldTime=performance.now();
  if(!trip||mode!==2)return;
  cancelTravelInput();
