@@ -2307,7 +2307,11 @@ const campusPath=(()=>{
    const [x,,z]=pointOf(other),[,v]=academicWalk.local(3,x,z);
    if(v<116){
     const ends=[[10,130],[16.91,125],[16.46,122.1],[16.40,119.1],[16.51,117.86],[16.94,115.05]];
-    if(other===stops[3].at)ends.push([9.12,103.5],[9.12,62.8]);
+    if(other===stops[3].at){
+     // Keep the walking route on the shared middle of the staggered slabs.
+     // A single long grid leg could hug alternating edges despite equal cost.
+     for(let k=0;k<=12;k++)ends.push([9.12,103.5-k*40.7/12]);
+    }
     const q=[sign,...ends.map(a=>gridOf(...academicWalk.world(3,...a))),other],cells=[sign];
     for(let i=1;i<q.length;i++){
      const route=leg(q[i-1],q[i],shortcut);
