@@ -3007,15 +3007,15 @@ const lakeLife=(()=>{
    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error("Aquatic framebuffer");
   }
   let width=0,height=0,mw=0,mh=0,main,reflected,shadow,body,wild,lastRect;
-  function targets(w,h,x,y){
-   if(wild&&(width!==w||height!==h)){
+  function targets(w,h,x,y,preparing=false){
+   if((preparing||wild)&&(width!==w||height!==h)){
     width=w;height=h;
     image(backdrop,w,h);image(tex,w,h);image(depth,w,h,true);
     gl.bindFramebuffer(gl.FRAMEBUFFER,layer);
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);check();
    }
-   if((wild||body)&&(mw!==x||mh!==y)){
+   if((preparing||wild||body)&&(mw!==x||mh!==y)){
     mw=x;mh=y;image(copy,x,y,false,true);
     gl.bindFramebuffer(gl.FRAMEBUFFER,mirror);
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,copy,0);
@@ -3025,6 +3025,25 @@ const lakeLife=(()=>{
     gl.bindRenderbuffer(gl.RENDERBUFFER,null);
    }
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  }
+  // First use can otherwise drain the GPU queue in the middle of a walk.
+  // Keep the same targets and validation for any later viewport resize.
+  function prepare(w,h,x,y){
+   for(const key of ['F','R','U','eye','bird','state[0]'])loc(model,key);
+   for(const key of ['wild','pixels','birds[0]','hits[0]'])loc(water,key);
+   loc(overlay,'erase');
+   if(w<1||h<1)return;
+   const active=gl.getParameter(gl.ACTIVE_TEXTURE);
+   gl.activeTexture(gl.TEXTURE3);
+   const previous=gl.getParameter(gl.TEXTURE_BINDING_2D);
+   try{
+    targets(w,h,x,y,true);
+   }finally{
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    gl.bindRenderbuffer(gl.RENDERBUFFER,null);
+    gl.bindTexture(gl.TEXTURE_2D,previous);
+    gl.activeTexture(active);
+   }
   }
   function frame(args,flip,scene,actor){
    const [eye,F,R,U,sx,sy,w,h]=args;
@@ -3091,7 +3110,7 @@ const lakeLife=(()=>{
    if(wild){stamp(false);bind(4,faces[4]);bind(5,faces[5])}
    bind(3,faces[3]);gl.activeTexture(gl.TEXTURE0);
   }
-  return {frame,begin,end};
+  return {prepare,frame,begin,end};
  }
  return {init,pose,world};
 })();
@@ -3344,8 +3363,10 @@ const lake=(()=>{
   framebuffer=gl.createFramebuffer();depthBuffer=gl.createRenderbuffer();color=gl.createTexture();
   // Allocate and validate before a turn can first expose the water.
   const scale=renderScale(2,innerWidth,innerHeight);
-  target(Math.round(innerWidth*scale),Math.round(innerHeight*scale));
+  const w=Math.round(innerWidth*scale),h=Math.round(innerHeight*scale);
+  target(w,h);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  swimmers.prepare(w,h,width,height);
  }
 
  // Keep ground distance limits, material order and wind buffers. Bounds refer to
