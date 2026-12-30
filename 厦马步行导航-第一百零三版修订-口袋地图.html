@@ -200,6 +200,43 @@ function unbase(str){
  return bytes;
 }
 
+// Registration in the measured ground plane is separate from walk-grid addresses.
+// OSM footprints 544542215/217/218/219/221 and footways 544590725, 793404007.
+// © OpenStreetMap contributors, ODbL. The corresponding GLB uses site_metric.py.
+function siteMetres(x,z){
+ const c=Math.cos(.104),s=Math.sin(.104),u=c*(x-73.6)-s*(z-144.8),v=s*(x-73.6)+c*(z-144.8);
+ const ramp=t=>Math.max(0,Math.min(1,t)),ease=t=>(t=ramp(t),t*t*(3-2*t)),a=Math.abs(u);
+ const broad=ease((v+140)/95)*(1-ease((v-52)/123))*(1-ease((a-160)/108));
+ const local=ease((v+72)/40)*(1-ease((v-32)/30)),side=ease((a-32)/(u<0?41.49:41.37));
+ const width=7.47*ramp((a-11.8)/19.88),far=Math.max(a-31.68,0);
+ const delta=u<0?Math.min(far,41.81)*.201625+Math.min(Math.max(a-73.49,0),57)*.2628:Math.min(far,41.69)*.17006+Math.min(Math.max(a-73.37,0),60)*.155;
+ const du=Math.sign(u)*(width*(local*(1-side)+broad*side)+delta*broad);
+ const rise=u<0?10.51+5.08*ramp((a-73.49)/56.81):12.83+7.39*ramp((a-73.37)/59.64);
+ const dz=Math.sign(v)*2.88*ramp((Math.abs(v)-11.8)/(v<0?18.03:19.03))*ease((v+70)/39)-1.77*ramp((v-30.83)/31.69)-3.08*ramp((v-62.52)/41.48);
+ const dv=dz*(1-side)*(1-ease((v-149)/55))+rise*side*broad;
+ return [x+c*du+s*dv,z-s*du+c*dv];
+}
+function metricGap(a,b){
+ const [x,z]=siteMetres(a[0],a[2]),[p,q]=siteMetres(b[0],b[2]);
+ return Math.hypot(p-x,q-z);
+}
+const metricVertex=`
+vec3 siteMetric(vec3 p){
+ const float c=0.994596,s=0.10381283;
+ vec2 d=p.xz-vec2(73.6,144.8);
+ float u=c*d.x-s*d.y,v=s*d.x+c*d.y,a=abs(u);
+ float broad=smoothstep(-140.,-45.,v)*(1.-smoothstep(52.,175.,v))*(1.-smoothstep(160.,268.,a));
+ float weight=smoothstep(-72.,-32.,v)*(1.-smoothstep(32.,62.,v));
+ float side=smoothstep(32.,u<0.?73.49:73.37,a);
+ float width=7.47*clamp((a-11.8)/19.88,0.,1.),farther=max(a-31.68,0.);
+ float delta=u<0.?min(farther,41.81)*.201625+clamp(a-73.49,0.,57.)*.2628:min(farther,41.69)*.17006+clamp(a-73.37,0.,60.)*.155;
+ float du=sign(u)*(width*mix(weight,broad,side)+delta*broad);
+ float rise=u<0.?10.51+5.08*clamp((a-73.49)/56.81,0.,1.):12.83+7.39*clamp((a-73.37)/59.64,0.,1.);
+ float dz=sign(v)*2.88*clamp((abs(v)-11.8)/(v<0.?18.03:19.03),0.,1.)*smoothstep(-70.,-31.,v)-1.77*clamp((v-30.83)/31.69,0.,1.)-3.08*clamp((v-62.52)/41.48,0.,1.);
+ float dv=dz*(1.-side)*(1.-smoothstep(149.,204.,v))+rise*side*broad;
+ p.xz+=vec2(c*du+s*dv,-s*du+c*dv);return p;
+}
+`;
 // Positions are registered in the 3D model, not surveyed building plans.
 // These view and destination helpers are shared by the pocket and 3D maps.
 const academicWalk=(()=>{
@@ -1165,7 +1202,7 @@ const campusPath=(()=>{
  function describe(cells,shortcut,points=null){
   const dist=[0];let soft=0;
   for(let i=1;i<cells.length;i++){
-   const d=points?Math.hypot(points[i][0]-points[i-1][0],points[i][2]-points[i-1][2]):length(cells[i],cells[i-1]);
+   const d=points?Math.hypot(points[i][0]-points[i-1][0],points[i][2]-points[i-1][2]):metricGap(pointOf(cells[i]),pointOf(cells[i-1]));
    dist.push(dist.at(-1)+d);
    if(!paved[cells[i]])soft+=d;
   }
@@ -1574,7 +1611,7 @@ const navigatorUI=(()=>{
  function preview(){
   write();panelMode();focus=-1;
   const dest=endpoints[1];
-  const [east,,south]=pointOf(dest.at);
+  const [px,,pz]=pointOf(dest.at),[east,south]=siteMetres(px,pz);
   $('doorCoords').textContent='终点坐标（模型米）   X '+east.toFixed(1)+'    Z '+south.toFixed(1);
   $('doorCoords').title=dest.name+' · X 向东，Z 向南，坐标指向可步行的路线终点';
   for(const b of $('quickStops').children)b.setAttribute('aria-pressed',+b.dataset.stop===dest.i&&dest.id<0);
