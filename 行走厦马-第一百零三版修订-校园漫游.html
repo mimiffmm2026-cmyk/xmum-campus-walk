@@ -697,10 +697,33 @@ function software(f,r,u){
  }
  ctx.putImageData(data,0,0);
 }
-const keys=new Set();
+// Physical keys and captured contacts may request the same direction.
+// Releasing one must not cancel another. A modal clears all ownership.
+class TravelInput extends Set{
+ constructor(){super();this.held=new Map()}
+ press(id,key,repeat=false){
+  if(this.held.has(id)||repeat)return;
+  this.held.set(id,key);this.add(key);
+ }
+ release(id){
+  const key=this.held.get(id);
+  if(!this.held.delete(id))return;
+  for(const other of this.held.values())if(other===key)return;
+  this.delete(key);
+ }
+ clear(){this.held.clear();super.clear()}
+}
+const keys=new TravelInput();
+const keySource=e=>'key:'+(e.code||e.key.toLowerCase()+'/'+(e.location||0));
+function holdKey(e,k){keys.press(keySource(e),k,e.repeat)}
+function bindTravelButton(b){
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.press(e.pointerId,b.dataset.k)};
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>keys.release(e.pointerId);
+}
 let walkLoad;
-let recv=0;
+let recv=0,fetchStopped=false;
 function lostConnection(){
+ fetchStopped=true;
  const msg=document.getElementById('phase');
  if(msg)msg.innerHTML='载入中断，<a style="color:#f8d693" href="javascript:location.reload()">点击重试</a>　<a style="color:white" href="厦马步行导航-第一百零三版修订-口袋地图.html">先看小地图</a>';
 }
@@ -718,8 +741,8 @@ async function pieces(prefix,count,total){
      if(ab.byteLength!==Math.min(1048576,total-offset))throw Error('数据不完整');
      out.set(new Uint8Array(ab),offset);
      const bar=document.getElementById('adv');
-     if(bar){
-      recv+=ab.byteLength;bar.value=Math.min(98,recv/710000);
+     if(bar&&!fetchStopped&&prefix!=='room'){
+      recv+=ab.byteLength;bar.value=Math.min(98,recv*98/71370863);
       document.getElementById('phase').textContent=bar.value>=98?'正在绘制校门和步道…':'载入校园场景　'+(recv/1048576).toFixed(1)+' MB';
      }
      break;
@@ -730,7 +753,7 @@ async function pieces(prefix,count,total){
    }
   }
  }
- await Promise.all(Array.from({length:5},job));
+ await Promise.all(Array.from({length:prefix==='scene'?4:prefix==='sky'?1:5},job));
  return out;
 }
 
@@ -1267,7 +1290,7 @@ async function go(i,first=false){
 }
 window.onhashchange=()=>{let n=Number(location.hash.slice(1))-1;if(scenes[n]&&n!==current)go(n)};
 function toggle(){document.body.classList.toggle('clear');queue()}
-$('all').onclick=()=>{keys.clear();menu.showModal()};$('close').onclick=()=>menu.close();
+$('all').onclick=()=>{cancelTravelInput();menu.showModal()};$('close').onclick=()=>menu.close();
 menu.onclick=e=>{if(e.target===menu){let b=menu.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)menu.close()}};
 $('clean').onclick=$('back').onclick=toggle;
 $('markers').onclick=()=>{marks=!marks;$('markers').style.opacity=marks?1:.55;queue()};
@@ -1284,7 +1307,7 @@ function down(e){
  if(document.pointerLockElement===canvas)return;
  (e.target.closest(".pin")||e.currentTarget).setPointerCapture(e.pointerId);
  pointers.set(e.pointerId,[e.clientX,e.clientY,e.clientX,e.clientY]);
- if(pointers.size===2)gap=dist();
+ if(pointers.size===2)gap=Math.max(1,dist());
  $('assist').style.opacity=0;panMap=e.shiftKey||e.button===2;
 }
 function drag(e){
@@ -1292,20 +1315,28 @@ function drag(e){
  const dx=e.clientX-q[0],dy=e.clientY-q[1];
  q[0]=e.clientX;q[1]=e.clientY;
  if(Math.hypot(q[0]-q[2],q[1]-q[3])>4)q.moved=true;
- if(mode===2&&e.pointerType==='mouse'&&!faceDragon&&!commute.active){
+ if(pointers.size>2)return;
+ // A click to lock the pointer, or a second finger landing, should
+ // not cancel the guide while the contact stays inside the tap radius.
+ if(pointers.size===1&&!q.moved&&mode===2&&!faceDragon&&!commute.active&&journey3D.auto)return;
+ if(pointers.size===1&&mode===2&&e.pointerType==='mouse'&&!faceDragon&&!commute.active){
   turnMouse(dx,dy);return;
  }
  if(pointers.size===2){let g=Math.max(1,dist());if(mode===1)pan(dx/2,dy/2);magnify(gap/g);gap=g;return}
  if(mode===1&&panMap){pan(dx,dy);return}
  const k=mode===1?3.3/innerWidth:mode===2&&lookBack&&faceDragon?4.7/innerWidth:zoom*1.72/innerWidth;
- yaw+=dx*k*(mode===1?1:-1);pitch=mode===1?clip(pitch-dy*k,-1.55,-.216):clip(pitch+dy*k,-1.57,1.57);queue();
+ const manual=mode===2&&!faceDragon&&!commute.active;
+ if(manual&&journey3D.auto&&(dx||dy))journey3D.pause();
+ yaw+=dx*k*(mode===1?1:-1);
+ pitch=mode===1?clip(pitch-dy*k,-1.55,-.216):manual?clip(pitch+dy*k,-1.5,1.49):clip(pitch+dy*k,-1.57,1.57);
+ queue();
 }
 function endDrag(e){
  const q=pointers.get(e.pointerId);
  if(q&&Math.hypot(e.clientX-q[2],e.clientY-q[3])>4&&e.type==='pointerup'&&e.currentTarget.id==='pins'){
    $('pins').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation()},{capture:true,once:true,signal:AbortSignal.timeout(150)});
  }
- pointers.delete(e.pointerId);
+ if(pointers.delete(e.pointerId))gap=pointers.size===2?Math.max(1,dist()):0;
  if(q&&!q.moved&&e.type==='pointerup'&&e.currentTarget===canvas&&mode===2&&trip&&!commute.active&&
     !faceDragon&&!document.pointerLockElement&&e.button===0&&e.pointerType==='mouse'&&Math.hypot(e.clientX-q[2],e.clientY-q[3])<=4)$('lock').click();
 }
@@ -1320,17 +1351,14 @@ window.onkeydown=e=>{
  if($('wayfinder').open||menu.open||e.metaKey||e.ctrlKey||e.altKey||current<0)return;
  let k=e.key.toLowerCase();if(control(e,k))return;
  if(walking&&k==='enter'&&!$('door').hidden){e.preventDefault();$('door').click();return}
- if(walking&&['w','a','s','d'].includes(k)){e.preventDefault();keys.add(k);return}
+ if(walking&&['w','a','s','d'].includes(k)){e.preventDefault();holdKey(e,k);return}
  if(k==='arrowleft')go(current-1);else if(k==='arrowright')go(current+1);
  else if(k==='arrowup'||k==='+'||k==='=')magnify(.9);else if(k==='arrowdown'||k==='-')magnify(1.11);
  else if(k==='h')toggle();else if(k==='r')home();
  else if(k==='escape'){if(document.body.classList.contains('clear'))toggle();else if(walking)walk(false);else if(mode)go(current)}
 };
-window.onkeyup=e=>keys.delete(e.key.toLowerCase());window.onblur=()=>keys.clear();
-for(const b of document.querySelectorAll('#touch button')){
- b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.k)};
- b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(b.dataset.k);
-}
+window.onkeyup=e=>keys.release(keySource(e));window.onblur=cancelTravelInput;
+for(const b of document.querySelectorAll('#touch button'))bindTravelButton(b);
 // The overview is a filtered copy of the actual GLB, without interior furniture.
 const campusData="";
 let atlas=null,atlasLoad,panMap=false;
@@ -1345,10 +1373,133 @@ function drawAtlas(n){
   if((start+size)%(size*8)===0)gl.flush();
  }
 }
+// The decoder never touches the page or WebGL. Transfer its typed arrays
+// directly to the renderer. The same implementation serves file URLs,
+// browsers blocking worker creation and the hosted viewer.
+async function decodeCampus(blob,total,first){
+ const stream=blob.stream().pipeThrough(new DecompressionStream('gzip'));
+ const reader=stream.getReader(),bytes=new Uint8Array(total);
+ let at=0;
+ for(;;){
+  const {done,value}=await reader.read();
+  if(done)break;
+  if(at+value.length>total)throw Error('Campus payload overflow');
+  bytes.set(value,at);at+=value.length;
+ }
+ if(at!==total)throw Error('Incomplete campus payload');
+ const data=bytes.buffer,xyz=new Int16Array(data),desc=bytes;
+ const n=total/12,triangles=[],banks=[],cells=new Set(),panes=[];
+ const west=-142,bodyCM=21,roof=new Uint8Array(560*486),edgeLeaves=[];
+ function touches(a,i,x,z,half=50){
+  for(let j=0;j<18;j+=6){
+   const b=i+(j+6)%18,c=i+(j+12)%18;
+   const xx=a[i+j],zz=a[i+j+2],u=zz-a[b+2],v=a[b]-xx;
+   const side=u*(a[c]-xx)+v*(a[c+2]-zz);
+   const mid=u*(x-xx)+v*(z-zz),r=half*(Math.abs(u)+Math.abs(v));
+   if(mid+r<Math.min(0,side)||mid-r>Math.max(0,side))return false;
+  }
+  return true;
+ }
+ function scanRoofs(){
+  const a=xyz,kind=bytes;
+  for(let i=0;i<a.length;i+=18){
+   const y=Math.ceil(Math.max(a[i+1],a[i+7],a[i+13])/200);
+   if(y<3)continue;
+   const m=kind[2*i+9];
+   if(m>=57&&m<=62){
+    const l=Math.min(a[i],a[i+6],a[i+12]),r=Math.max(a[i],a[i+6],a[i+12]);
+    if(l<=(west-100)*100+bodyCM&&r>=-24400-bodyCM)
+     edgeLeaves.push({l,r,t:Math.min(a[i+2],a[i+8],a[i+14]),b:Math.max(a[i+2],a[i+8],a[i+14]),
+      h:Math.max(a[i+1],a[i+7],a[i+13]),a:a.slice(i,i+18)});
+    continue;
+   }
+   if(m===5||m===52||(m>=192&&m<=198)||m===200)continue;
+   const l=Math.max(0,244+Math.floor(Math.min(a[i],a[i+6],a[i+12])*.01)),
+    r=Math.min(559,244+Math.floor(Math.max(a[i],a[i+6],a[i+12])*.01)),
+    t=Math.max(0,236+Math.floor(Math.min(a[i+2],a[i+8],a[i+14])*.01)),
+    b=Math.min(485,236+Math.floor(Math.max(a[i+2],a[i+8],a[i+14])*.01));
+   for(let row=t;row<=b;row++)for(let k=row*560+l;k<=row*560+r;k++)if(y>roof[k]){
+    const col=k-row*560;
+    if(col<=50&&row>=328&&row<=383&&!touches(a,i,(col-244)*100+50,(row-236)*100+50))continue;
+    roof[k]=y;
+   }
+  }
+ }
+ function reuse(){
+  if(!first)return null;
+  const n=first,a=new Uint32Array(data);
+  let out,hash;
+  try{out=new Uint32Array(n);hash=new Int32Array(65536)}
+  catch(e){if(e instanceof RangeError)return null;throw e}
+  for(let i=0,k=0;i<n;i++,k+=3){
+   const x=a[k],y=a[k+1],z=a[k+2];
+   const slot=(Math.imul(x,0x92d78269)^Math.imul(y,0xab612bd9)^Math.imul(z,0x72ed9a37))>>>16;
+   const u=hash[slot],q=u*3;
+   if(i-u<256&&a[q]===x&&a[q+1]===y&&a[q+2]===z)out[i]=u;
+   else {hash[slot]=i;out[i]=i}
+  }
+  return out;
+ }
+ scanRoofs();
+  for(let j=0;j<desc.length;j+=36){
+   if(desc[j+9]!==5||desc[j+11]!==1)continue;
+   const i=j/2;
+   if(Math.min(xyz[i+1],xyz[i+7],xyz[i+13])>=0)continue;
+   const x=xyz[i]*.01+100,z=xyz[i+2]*.01+50;
+   if(x< -22||x>274||z< -36||z>116)continue;
+   const a=Math.floor(x/12),b=Math.floor(z/12),k=a*1024+b;
+   if(!cells.has(k)){cells.add(k);banks.push([a*12+6,0,b*12+6])}
+   for(let l=i;l<=i+12;l+=6)triangles.push(xyz[l]*.01+100,-xyz[l+1]*.005,xyz[l+2]*.01+50);
+  }
+ for(let i=0;i<n;i+=3)if(bytes[i*12+9]===205&&xyz[i*6+1]>9330&&Math.hypot(xyz[i*6]+2640,xyz[i*6+2]-9480)<550){
+  const last=panes.at(-1);
+  if(last&&last[0]+last[1]===i)last[1]+=3;else panes.push([i,3]);
+ }
+ return {data,roof,edgeLeaves,panes,banks,triangles:new Float32Array(triangles),indices:reuse()};
+}
+async function decodeOffThread(gz){
+ const last=batches.at(-1),total=(last[0]+last[1])*12;
+ const first=navigator.deviceMemory>=8&&matchMedia('(pointer:fine)').matches&&
+  gl.getExtension('WEBGL_multi_draw')?batches.find(b=>b[7]===1)[0]:0;
+ const blob=new Blob([gz]);
+ let worker,url,result;
+ if(typeof Worker==='function'){
+  try{
+   const source=decodeCampus.toString()+`
+    onmessage=async ({data})=>{
+     if(typeof DecompressionStream!=='function'){postMessage({unsupported:true});return}
+     try{
+      const r=await decodeCampus(...data);
+      const list=[r.data,r.roof.buffer,r.triangles.buffer];
+      if(r.indices)list.push(r.indices.buffer);
+      postMessage(r,list);
+     }catch(e){postMessage({error:String(e)})}
+    };`;
+   url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+   worker=new Worker(url);
+   result=await new Promise((done,fail)=>{
+    worker.onmessage=e=>done(e.data);
+    worker.onmessageerror=fail;
+    worker.onerror=e=>{e.preventDefault();fail(e)};
+    worker.postMessage([blob,total,first]);
+   });
+  }catch(e){
+   // A sandboxed local file may disallow blob workers.
+  }finally{worker?.terminate();if(url)URL.revokeObjectURL(url)}
+  // Decoding a corrupt stream twice would allocate another full scene.
+  if(result?.error)throw Error(result.error);
+  if(result&&!result.unsupported)return result;
+ }
+ return decodeCampus(blob,total,first);
+}
+function loadAtlas(){
+ if(!atlasLoad)atlasLoad=prepareAtlas().catch(e=>{atlasLoad=null;throw e});
+ return atlasLoad;
+}
 async function prepareAtlas(){
  const gz=await pieces("scene",59,61084802);
- const data=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
- lake.read(data);mobility.index(data);
+ const prepared=await decodeOffThread(gz),{data,panes,indices}=prepared;
+ lake.read(data,prepared);mobility.index(prepared);
  buildBotanicalTexture();
  const vert=metricVertex+`
  layout(location=0) in vec3 p;
@@ -1410,14 +1561,9 @@ async function prepareAtlas(){
  gl.enable(gl.DEPTH_TEST);gl.useProgram(lamp);gl.uniform1i(loc(lamp,'sun'),1);
  gl.viewport(0,0,side,side);gl.clear(gl.DEPTH_BUFFER_BIT);drawAtlas(n);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
- gl.deleteFramebuffer(fb);gl.deleteProgram(lamp);
+ gl.deleteFramebuffer(fb);gl.deleteProgram(lamp);gl.flush();
  await breeze.load(v,n);
- lake.indexGeometry(vao,data);
- const panes=[],bytes=new Uint8Array(data),xyz=new Int16Array(data);
- for(let i=0;i<n;i+=3)if(bytes[i*12+9]===205&&xyz[i*6+1]>9330&&Math.hypot(xyz[i*6]+2640,xyz[i*6+2]-9480)<550){
-  const last=panes.at(-1);
-  if(last&&last[0]+last[1]===i)last[1]+=3;else panes.push([i,3]);
- }
+ lake.indexGeometry(vao,indices);
  atlas={p,vao,n,depth,buffer:v,panes};
 }
 function mapScale(){return Math.max(492/innerWidth,429/innerHeight)*zoom}
@@ -1472,7 +1618,7 @@ $('map').onclick=async()=>{
  let tag=++pending;
  $('mapName').textContent='载入中';
  try{
-  if(!atlasLoad)atlasLoad=prepareAtlas();await atlasLoad;
+  await loadAtlas();
   if(tag===pending)openMap();else $('mapName').textContent='三维地图';
  }catch(e){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);$('mapName').textContent='三维地图';hint('三维地图载入失败，仍可浏览全景');console.error(e)}
 };
@@ -2961,9 +3107,10 @@ const lake=(()=>{
  let width=0,height=0,reflectionKey='',active=false,shown=false;
  let lastDraw=0,depthTest=null;
  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
- function read(data){
+ function read(data,{triangles,banks:shore}){
   const xyz=new Int16Array(data),desc=new Uint8Array(data);
-  const triangles=[],cells=new Set();
+  banks.length=0;hiddenSheet.clear();
+  for(const p of shore)banks.push(p);
   for(const [first,n] of batches){
    if(desc[12*first+9]===52&&xyz[6*first+1]===0){
     for(let j=first;j<first+n;j++)if(desc[12*j+9]!==52||xyz[6*j+1]!==0)throw Error('Mixed lake batch');
@@ -2971,20 +3118,10 @@ const lake=(()=>{
    }
   }
   buildGroups(xyz);
-  for(let j=0;j<desc.length;j+=36){
-   if(desc[j+9]!==5||desc[j+11]!==1)continue;
-   const i=j/2;
-   if(Math.min(xyz[i+1],xyz[i+7],xyz[i+13])>=0)continue;
-   const x=xyz[i]*.01+100,z=xyz[i+2]*.01+50;
-   if(x< -22||x>274||z< -36||z>116)continue;
-   const a=Math.floor(x/12),b=Math.floor(z/12),k=a*1024+b;
-   if(!cells.has(k)){cells.add(k);banks.push([a*12+6,0,b*12+6])}
-   for(let l=i;l<=i+12;l+=6)triangles.push(xyz[l]*.01+100,-xyz[l+1]*.005,xyz[l+2]*.01+50);
-  }
   if(!triangles.length||!hiddenSheet.size)throw Error('Lake bathymetry missing');
   count=triangles.length/3;geometry=gl.createVertexArray();gl.bindVertexArray(geometry);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(triangles),gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER,triangles,gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,12,0);
   gl.bindVertexArray(null);
  }
@@ -3218,23 +3355,9 @@ const lake=(()=>{
  // are sized for one entry per block, including the no-multi-draw path.
  const maxSpan=49152;
  let groups,firsts,counts,multi,elementOffsets,elements;
- function indexGeometry(vao,data){
-  // Optional desktop index. On smaller / unreported memory budgets keep
-  // the existing drawArrays path. Both paths address the same buffer.
-  if(!multi||!(navigator.deviceMemory>=8)||!matchMedia('(pointer:fine)').matches)return;
-  // Within each static block reuse only byte-identical vertices. Neither
-  // the order nor the per-corner material and UV streams may change.
-  const n=breeze.first,a=new Uint32Array(data);
-  let out,hash;
-  try{out=new Uint32Array(n);hash=new Int32Array(65536)}
-  catch(e){if(e instanceof RangeError)return;throw e}
-  for(let i=0,k=0;i<n;i++,k+=3){
-   const x=a[k],y=a[k+1],z=a[k+2];
-   const slot=(Math.imul(x,0x92d78269)^Math.imul(y,0xab612bd9)^Math.imul(z,0x72ed9a37))>>>16;
-   const u=hash[slot],q=u*3;
-   if(i-u<256&&a[q]===x&&a[q+1]===y&&a[q+2]===z)out[i]=u;
-   else {hash[slot]=i;out[i]=i}
-  }
+ function indexGeometry(vao,out){
+  elements=null;
+  if(!multi||!out)return;
   elements=gl.createBuffer();if(!elements)return;
   gl.bindVertexArray(vao);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,elements);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,out,gl.STATIC_DRAW);
@@ -5025,9 +5148,14 @@ const floorStops=[17,18,20,88,89];
 const tripPanel=$('routes'),groundMap=$('radar').getContext('2d');
 let mini,presentedCell=-1;
 const canExplore=!!gl&&typeof DecompressionStream!=='undefined';
+function cancelTravelInput(){
+ keys.clear();pointers.clear();gap=0;
+ if(!trip||mode!==2||commute.active)return;
+ driftX=driftZ=walkingSpeed=0;mobility.clearDrift();
+}
 function retreat(){
  if(document.pointerLockElement===canvas)document.exitPointerLock();
- keys.clear();$('door').hidden=true;
+ cancelTravelInput();$('door').hidden=true;
 }
 function endTrip(){
  librarySeats.reset();
@@ -5057,15 +5185,15 @@ function displayTrip(){
  $('radar').hidden=walking||upper>=0;$('journey').hidden=walking||upper>=0;
  $('pins').replaceChildren();markers=[];mobility.sync();
 }
+function yieldSetup(){
+ return globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
+}
 async function initWorld(){
  // Query the default depth/stencil format and link once, before the
  // first campus draw. Avoid a GPU round trip on entering an A-block.
  indoorDepth.prepare();
- if(!atlasLoad)atlasLoad=prepareAtlas();
  // Both maps show the same paving, shoreline and building footprints.
- [,mini]=await Promise.all([prepareGrid(),navigatorUI.planArt()]);
- await atlasLoad;
- buildWorldPrograms();buildGroundShade();
+
  function texture(n,src,sky=false){
   const tx=gl.createTexture();gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,tx);
   if(sky)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,4096,768,0,gl.RGBA,gl.UNSIGNED_BYTE,src);
@@ -5075,10 +5203,21 @@ async function initWorld(){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.generateMipmap(gl.TEXTURE_2D);
  }
  async function png(source,n){
-  const img=new Image();img.src=source;await img.decode();texture(n,img);
+  const img=new Image();img.src=source;await img.decode();return [n,img];
  }
- await Promise.all([png("t7.png",7),png("t18.png",18),png("t8.png",8),png("t10.png",10)]);
- let sky=await new Response(new Blob([await pieces("sky",10,10286061)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ async function loadSky(){
+  let sky=await new Response(new Blob([await pieces("sky",10,10286061)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  return sky;
+ }
+ // Decode images in parallel, but upload them only on the owning GL
+ // thread after atlas initialization has restored the default framebuffer.
+ const loaded=await Promise.all([loadAtlas(),navigatorUI.planArt(),prepareGrid(),loadSky(),
+  Promise.all([png("t7.png",7),png("t18.png",18),png("t8.png",8),png("t10.png",10)])]);
+ const sky=loaded[3];mini=loaded[1];
+ await yieldSetup();
+ buildWorldPrograms();buildGroundShade();
+ for(const [unit,img] of loaded[4])texture(unit,img);
+ await yieldSetup();
  texture(9,new Uint8Array(sky),true);daylightField();gl.activeTexture(gl.TEXTURE0);
  // Resolve the programs used on the first walk before drawing. This
  // avoids synchronous location queries mid-frame on fresh contexts.
@@ -5561,8 +5700,7 @@ function restartMotionClock(){
  previousInterval=olderInterval=1/60;
  fieldTime=performance.now();
  if(!trip||mode!==2)return;
- keys.clear();driftX=driftZ=walkingSpeed=0;
- mobility.clearDrift();
+ cancelTravelInput();
 }
 document.addEventListener('visibilitychange',restartMotionClock);
 window.addEventListener('pageshow',restartMotionClock);
@@ -5768,10 +5906,11 @@ $('explore').hidden=!canExplore;
 $('explore').onclick=()=>enterWorld(0);
 $('lock').onclick=async()=>{try{await canvas.requestPointerLock()}catch{hint('可以按住画面拖动转向')}};
 function turnMouse(dx,dy){
+ if(journey3D.auto&&!commute.active&&(dx||dy))journey3D.pause();
  yaw+=dx*.00285;pitch=clip(pitch-dy*.00285,-1.5,1.49);queue();
 }
 document.addEventListener('pointerlockchange',()=>{
- pointers.clear();if(!document.pointerLockElement)keys.clear();
+ pointers.clear();if(!document.pointerLockElement)cancelTravelInput();
  $('lock').textContent=document.pointerLockElement===canvas?'释放 · Esc':'鼠标视角 · P';
 });
 document.addEventListener('mousemove',e=>{
@@ -5805,7 +5944,7 @@ function control(e,k){
   if(k==='q'&&(walking||upper>=0||diningWalk.inside()>=0))outOfRoom();return true;
  }
  if(mode===2&&['w','a','s','d','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){
-  e.preventDefault();keys.add(k);return true;
+  e.preventDefault();holdKey(e,k);return true;
  }
  if(mode===2){if(k==='r'&&!faceDragon)$('levelView').click();return true}
  return false;
@@ -7593,31 +7732,10 @@ const mobility=(()=>{
   return edgeLeaves.some(t=>t.h>y*200&&t.l<=X+bodyCM&&t.r>=X-bodyCM&&
    t.b>=Z-bodyCM&&t.t<=Z+bodyCM&&touches(t.a,0,X,Z,bodyCM));
  }
- function index(data){
+ function index(prepared){
+  roof.set(prepared.roof);
   edgeLeaves.length=0;
-  const a=new Int16Array(data),kind=new Uint8Array(data);
-  for(let i=0;i<a.length;i+=18){
-   const y=Math.ceil(Math.max(a[i+1],a[i+7],a[i+13])/200);
-   if(y<3)continue;
-   const m=kind[2*i+9];
-   if(m>=57&&m<=62){
-    const l=Math.min(a[i],a[i+6],a[i+12]),r=Math.max(a[i],a[i+6],a[i+12]);
-    if(l<=(west-100)*100+bodyCM&&r>=-24400-bodyCM)
-     edgeLeaves.push({l,r,t:Math.min(a[i+2],a[i+8],a[i+14]),b:Math.max(a[i+2],a[i+8],a[i+14]),
-      h:Math.max(a[i+1],a[i+7],a[i+13]),a:a.slice(i,i+18)});
-    continue;
-   }
-   if(m===5||m===52||(m>=192&&m<=198)||m===200)continue;
-   const l=Math.max(0,244+Math.floor(Math.min(a[i],a[i+6],a[i+12])*.01)),
-    r=Math.min(559,244+Math.floor(Math.max(a[i],a[i+6],a[i+12])*.01)),
-    t=Math.max(0,236+Math.floor(Math.min(a[i+2],a[i+8],a[i+14])*.01)),
-    b=Math.min(485,236+Math.floor(Math.max(a[i+2],a[i+8],a[i+14])*.01));
-   for(let row=t;row<=b;row++)for(let k=row*560+l;k<=row*560+r;k++)if(y>roof[k]){
-    const col=k-row*560;
-    if(col<=50&&row>=328&&row<=383&&!touches(a,i,(col-244)*100+50,(row-236)*100+50))continue;
-    roof[k]=y;
-   }
-  }
+  for(const leaf of prepared.edgeLeaves)edgeLeaves.push(leaf);
  }
  function top(x,z){
   const k=Math.floor(x+144)+560*Math.floor(z+186);
@@ -7671,9 +7789,9 @@ const mobility=(()=>{
   state='walk';edgeLaunch=false;autoRise=vx=vy=vz=driftX=driftZ=walkingSpeed=0;
   document.body.classList.remove('airborne');
  }
- function resume(p){
+ function resume(p,keepDirection=false){
   if(p===home)yaw=homeYaw;
-  reset();feet=p;keys.clear();pitch=-.045;lookBack=faceDragon=false;
+  reset();feet=p;if(!keepDirection)keys.clear();pitch=-.045;lookBack=faceDragon=false;
   resetBody(yaw);displayTrip();locate();queue();
  }
  function land(){
@@ -7685,12 +7803,12 @@ const mobility=(()=>{
  function change(next){
   if(state==='air'){if(next==='air')land();return}
   if(indoors()){hint('请到室外再切换交通方式');return}
-  if(state===next){resume(feet);return}
+  if(state===next){resume(feet,next==='bike');return}
   if(next==='bike'&&onPorch(feet[0],feet[2])&&feet[0]<400.84&&(feet[1]>3.22||walkGrid[gridOf(feet[0],feet[2])]>322)){hint('请走下台阶再骑行');return}
   if(next==='air'&&top(feet[0],feet[2])>feet[1]+2.2){hint('上方有遮挡，请移到开阔处再起飞');return}
   if(next==='air'&&feet[0]<=west&&blockedByLeaves(feet)){hint('上方有树冠，请移到开阔路面再起飞');return}
   if(next==='air'&&feet[0]<west&&!supportedEdge(feet)){hint('已到西侧边缘，请移到校内开阔路面再起飞');return}
-  reset();journey3D.pause();keys.clear();faceDragon=lookBack=false;zoom=1;
+  reset();journey3D.pause();if(next!=='bike')keys.clear();faceDragon=lookBack=false;zoom=1;
   if(next==='air'){
    journey3D.stop();home=[...feet];homeYaw=yaw;edgeLaunch=home[0]<west;autoRise=feet[1]+13;pitch=-.28;
   }else{pitch=-.24;steering=yaw}
@@ -7727,7 +7845,7 @@ const mobility=(()=>{
  }
  function key(e,k){
   if(mode!==2)return false;
-  if(state==='air'&&[' ','q'].includes(k)){keys.add(k);return true}
+  if(state==='air'&&[' ','q'].includes(k)){holdKey(e,k);return true}
   if(k==='f'||(k==='e'&&(state==='air'||state==='bike'||!indoors()&&!academicWalk.locate(...feet)))){
    if(!e.repeat)change(k==='f'?'air':'bike');return true;
   }
@@ -7754,10 +7872,7 @@ const mobility=(()=>{
  }
  $('ride').onclick=()=>change('bike');$('fly').onclick=()=>change('air');
  $('returnFlight').onclick=()=>{if(state==='air')resume(home)};
- for(const b of document.querySelectorAll('#elevators button[data-k]')){
-  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.k)};
-  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(b.dataset.k);
- }
+ for(const b of document.querySelectorAll('#elevators button[data-k]'))bindTravelButton(b);
  function clearDrift(){vx=vy=vz=0}
  return {reset,land,overview,flight,pace,ground,index,key,sync,indoors,clearDrift,
   get air(){return state==='air'},get bike(){return state==='bike'},
@@ -7995,7 +8110,7 @@ const commute=(()=>{
  }
  function control(e,k){
   if(e.target.tagName==='SELECT'&&['arrowleft','arrowright','arrowup','arrowdown',' ','enter'].includes(k))return true;
-  if(['w','a','s','d'].includes(k)){manual();keys.add(k)}
+  if(['w','a','s','d'].includes(k)){if(!e.repeat){manual();holdKey(e,k)}}
   else if(k==='arrowleft'||k==='arrowright')move(time+(k==='arrowright'?5:-5));
   else if(k==='escape')$('a1Close').click();
   else if(k===' '&&!e.repeat)run(!playing);
