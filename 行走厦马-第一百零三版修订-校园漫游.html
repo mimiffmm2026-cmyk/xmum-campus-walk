@@ -411,7 +411,7 @@ body:not(.atGate) #firstSteps,body:is(.guiding,.airborne,.orbit) #firstSteps{dis
 @media(max-width:740px),(max-height:680px){#routeGrade:not([hidden]){margin:0;padding:3px 8px}#routeGrade svg{height:28px}#routeGrade b{font-size:12px}}
 
 </style>
-</head><body>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23132f30' rx='10'/%3E%3Cpath fill='none' stroke='%23ffda83' stroke-width='2' d='M5 18Q16 17 20 9Q24 17 35 18L31 20H9Z M10 22V30 M30 22V30 M16 22V30 M24 22V30 M7 31H33'/%3E%3C/svg%3E"><style>@media(max-aspect-ratio:1/1){#opening{background-image:url(gate-m.jpg)!important}}</style></head><body>
 <div id="opening" hidden style="position:fixed;inset:0;background:#112e33 url(gate.jpg) center / cover no-repeat;z-index:2000;color:white;display:flex;align-items:flex-end;justify-content:center;font-family:system-ui">
 <div style="margin-bottom:max(5vh,24px);background:#122f32ed;border-radius:15px;padding:15px 22px;min-width:244px;box-shadow:0 3px 30px #17353844;text-align:left">
 <div style="letter-spacing:.06em;font-weight:650">厦马校园漫游　·　南门</div>
@@ -712,7 +712,7 @@ async function pieces(prefix,count,total){
    const i=next++,offset=i*1048576;
    for(let j=0;j<4;j++){
     try{
-     const res=await fetch(prefix+i+'.dat',{cache:j?'reload':'default',signal:AbortSignal.timeout(60000)});
+     const res=await fetch(prefix+i+'.dat',{cache:j?'reload':'default',signal:AbortSignal.timeout?.(60000)});
      if(!res.ok)throw Error('文件未载入');
      const ab=await res.arrayBuffer();
      if(ab.byteLength!==Math.min(1048576,total-offset))throw Error('数据不完整');
@@ -8759,6 +8759,10 @@ const preview=viewKey==='#iaec'?31:schoolStart?({3:17,4:26,5:8,6:9,7:41,8:31})[w
  viewKey==='#a3-rise'?22:viewKey.startsWith('#ly5')?5:
  ({0:16,2:14,3:17,4:26,9:23,10:22,11:5,12:5,13:1,14:0,19:15,20:15,23:21})[walkStart]??41;
 go(mealStart??(scenes[start]?start:preview),true).then(async()=>{
+ if(document.getElementById('opening')){
+  if(!canExplore){document.getElementById('opening').remove();hint('请使用支持 WebGL 2 的浏览器进入 3D。当前可浏览全景和步行地图。',9500);return}
+  if(current!==preview||!$('loading').hidden){lostConnection();return}
+ }
  if(walkStart!==undefined&&canExplore&&current===preview){
   await startWalkView();
   if(trip){document.getElementById('opening')?.remove()}else lostConnection();

@@ -72,13 +72,31 @@ h1{font-size:clamp(43px,5.36vw,84px)}
 .switch button:last-child{order:-1}.switch{gap:4px clamp(10px,1.2vw,20px)}
 @media(max-width:570px){.switch{display:flex;gap:3px 14px;flex-wrap:wrap}.switch button{font-size:12px}.choice b{font-size:11px}article{margin-top:4svh}}
 @media(max-width:380px){.switch{gap:2px 10px}}
+
+main,section,footer,.row,.switch{min-width:0}
+.choice{display:flex;align-items:stretch;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:6px 5px 12px;scrollbar-color:#afd9cb7d transparent;scrollbar-width:thin;overscroll-behavior-x:contain}
+.choice button{flex:0 0 clamp(152px,15.8vw,242px);scroll-snap-align:start;scroll-margin-left:5px;min-height:84px}
+.choice b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-size:14px;padding:7px 9px;line-height:1.3}
+.choice img{height:clamp(99px,15vh,170px)}
+.choice button:hover img{opacity:1}
+.picker{display:flex;align-items:center;gap:9px;margin:0 0 6px}
+.picker button,.picker select{border:1px solid #ffffff61;background:#082a29bd;color:#fffef8;height:37px;font:inherit;border-radius:24px;padding:0 12px}
+.picker button{font-size:19px;line-height:1}
+.picker button:hover{background:#325954}
+.picker select{max-width:min(400px,57vw);text-overflow:ellipsis;font-size:14px;cursor:pointer}
+.picker button:first-of-type{margin-left:auto}
+.row{margin-bottom:10px}
+.switch button{line-height:1.35;min-height:36px}
+article{margin:clamp(35px,11vh,190px) 0 clamp(24px,5vh,70px)}
+@media(max-width:740px){.choice button{flex-basis:143px}.choice b{font-size:12px;padding:6px 4px}.choice img{height:86px}.choice{gap:10px}.switch button{font-size:13px}.switch{gap:0 14px}.picker{gap:5px}.picker button{padding:0 10px}.row{margin-bottom:8px}article{margin:6svh 0 20px}.picker select{max-width:56vw}footer{flex-wrap:wrap;gap:5px}footer span:first-child{display:none}}
+@media(max-height:680px){article{margin:23px 0}h1{font-size:34px}.choice img{height:83px}}
 </style></head>
 <body><main>
 <img id="landscape" src="东门内侧.jpg" alt="">
 <header><div class="logo"><svg viewBox="0 0 48 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 22Q18 20 24 8Q30 20 44 22L40 26H8ZM9 27V37M38 27V37M15 27V37M32 27V37M20 37V33A4 4 0 0 1 28 33V37M5 37H43M1 41H47M24 8V3"/></svg><div>行走厦马<small>XMUM WALK</small></div></div>
-<nav><a href="厦马步行导航-第一百零三版修订-口袋地图.html">口袋地图</a><a href="行走厦马-第一百零三版修订-校园漫游.html#se-air">南门东段</a><a href="行走厦马-第一百零三版修订-食堂走法.html">食堂走法</a><a href="行走厦马-第一百零三版修订-校园漫游.html">校园全景 ↗</a></nav></header>
+<nav><a href="厦马步行导航-第一百零三版修订-口袋地图.html">口袋地图</a><a href="行走厦马-第一百零三版修订-校园漫游.html#south-gate">南门起点</a><a href="行走厦马-第一百零三版修订-食堂走法.html">食堂走法</a><a href="行走厦马-第一百零三版修订-校园漫游.html">校园全景 ↗</a></nav></header>
 <article aria-live="polite"><div class="topline"><div id="idx"></div><button id="compare" type="button" aria-pressed="false">对比第 27 版</button></div><h1></h1><p></p><div class="action"><a class="primary" id="start" href="行走厦马-第一百零三版修订-校园漫游.html#east">第一人称出发<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12H21L14 5M21 12L14 19"/></svg></a><a id="ascent" hidden href="行走厦马-第一百零三版修订-校园漫游.html#bridge-a3">从红桥自动带路 →</a><a id="reverse" hidden href="行走厦马-第一百零三版修订-校园漫游.html#reverse1"></a><a id="approach" hidden href="行走厦马-第一百零三版修订-校园漫游.html#doorway-a1">从门廊出发</a><a id="source" target="_blank" rel="noopener noreferrer" hidden></a></div></article>
-<section><div class="row"><div class="switch"><button aria-pressed="true">上楼</button><button aria-pressed="false">穿楼</button><button aria-pressed="false">教室与音乐厅</button><button aria-pressed="false">凌云</button><button aria-pressed="false">校园地势</button><button aria-pressed="false">教学区</button><button aria-pressed="false">球场</button><button aria-pressed="false">上课路</button><button aria-pressed="false">骑行与飞行</button></div><span>E 骑行　·　F 飞行　·　M 地图</span></div><div class="choice"></div>
+<section><div class="row"><div class="switch"><button aria-pressed="true">A3 与楼梯</button><button aria-pressed="false">楼内路线</button><button aria-pressed="false">教室与音乐厅</button><button aria-pressed="false">凌云</button><button aria-pressed="false">校园地势</button><button aria-pressed="false">教学区</button><button aria-pressed="false">球场</button><button aria-pressed="false">上课路</button><button aria-pressed="false">骑行与飞行</button></div><span>E 骑行　·　F 飞行　·　M 地图</span></div><div class="picker"><select id="byName" aria-label="按名称选择漫游地点"></select><button aria-label="上一组地点" id="prevCards">←</button><button aria-label="下一组地点" id="nextCards">→</button></div><div class="choice" role="region" aria-label="可左右滑动选择起点"></div>
 <footer><span>第一百零三版修订　·　校园漫游</span><span>模拟漫游 · 楼位、距离和高差未经测绘</span></footer></section>
 </main><script>
 const photo='../../03-素材与参考/';
@@ -269,8 +287,27 @@ groups[0].push(['草坡石板路','ly-stones','草坡石板路','从折返梯下
 groups[0].push(['音乐岛侧绿篱','ly-x','音乐岛侧绿篱','面向湖，右侧为通往音乐岛的白桥外梯。沿 X 外侧的直梯走到滨湖路。',center,'看校方全景']);
 groups[0].push(['红桥侧绿篱','ly-m','红桥侧绿篱','从折返梯下方看末尾 M 旁的绿篱与直梯。楼梯位于绿篱外侧。',center,'看校方全景']);
 let views=groups[0];
+const byName=el('#byName'),cards=el('.choice');
+groups.forEach((items,idx)=>{
+ const group=document.createElement('optgroup');
+ group.label=el('.switch').children[idx].textContent;
+ items.forEach(([name,,label],i)=>group.append(new Option(label||name,idx+'-'+i)));
+ byName.append(group);
+});
+byName.onchange=()=>{const [g,i]=byName.value.split('-').map(Number);selectGroup(g);show(i)};
+function moveCards(dir){
+ const edge=cards.scrollWidth-cards.clientWidth;
+ let x=cards.scrollLeft+dir*cards.clientWidth*.92;
+ if(dir===1&&cards.scrollLeft>=edge-2)x=0;
+ if(dir===-1&&cards.scrollLeft<=2)x=edge;
+ cards.scrollTo({left:x,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+}
+el('#prevCards').onclick=()=>moveCards(-1);el('#nextCards').onclick=()=>moveCards(1);
 function show(i){
  const [name,hash,label,note,source,title]=views[i];
+ byName.value=groups.indexOf(views)+'-'+i;
+ const b=cards.children[i],r=b.getBoundingClientRect(),p=cards.getBoundingClientRect();
+ if(r.left<p.left||r.right>p.right)cards.scrollLeft+=r.left-p.left-5;
  const switcher=el('#approach'),campus=views===groups[1]&&i<5;
  switcher.hidden=!campus;
  if(campus){switcher.hash=i===0?'doorway-a1':i===2?'a3-entry':'a'+(i+1)+'-loop';switcher.textContent=i===0?'从门廊出发':i===2?'切换到图书馆 1F':'切换到 1F 回廊'}const compare=el('#compare');
@@ -322,17 +359,17 @@ function show(i){
 function selectGroup(n){
  views=groups[n];
  const row=el('.choice');
- row.replaceChildren();row.style.setProperty('--count',views.length);
+ row.replaceChildren();row.scrollLeft=0;row.style.setProperty('--count',views.length);
  [...el('.switch').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
  views.forEach(([name,,label],i)=>{
   const b=document.createElement('button'),im=new Image(),t=document.createElement('b');
-  im.alt='';im.src=name+'.jpg';t.textContent=label;b.append(im,t);b.onclick=()=>show(i);row.append(b)
+  im.alt='';im.loading='lazy';b.title=label;im.src=name+'.jpg';t.textContent=label;b.append(im,t);b.onclick=()=>show(i);row.append(b)
  });
  show(0);
 }
 [...el('.switch').children].forEach((b,i)=>b.onclick=()=>selectGroup(i));
 function restoreView(){
-const requested=location.hash==='#ly2-chase'?'ly2-bike':location.hash.slice(1)||'library-loop';
+const requested=location.hash==='#ly2-chase'?'ly2-bike':location.hash.slice(1)||'a3-day-doors';
 const tab=groups.findIndex(g=>g.some(v=>v[1]===requested));
 // A saved guided route can also arrive through the project launcher.
 if(tab<0 && (['a3-bookshelf','a3-side','se-air','se-turn','se-cross','se-path','se-a5','a3-air73','a3-air111','a3-order-walk','a3-coffee-walk','ly4-in','ly4-out','ly5-in','ly5-out','ly5-red','red-ly5','east-b1','b1-east','d3-d2','d2-d3','d2-b1','b1-d2','d6-d2','d2-d6','d6-d3','d3-d6','red-d6','d6-red','d6-in','d6-out','white-in','white-out','gate-a3','a3-gate','b1-up','b1-down','bridge-a3','a1','ly-island','island-ly','island-up','island-down'].includes(requested)
