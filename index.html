@@ -182,6 +182,35 @@ body.clear #back{z-index:5}
 
 /* Travel strip, kept out of the route card and the thumb controls. */
 #transport{position:absolute;left:var(--pad);bottom:90px;display:grid;justify-items:start;gap:7px;pointer-events:none}
+body.bikeShow :is(#tripHud,#touch,#assist,#back,#pins,.shade,#door){display:none!important}
+#bikeStudio{position:fixed;inset:0;z-index:820;cursor:grab;color:#151a22;touch-action:none;user-select:none;font:500 14px system-ui;text-shadow:none;--edge:clamp(18px,4.1vw,60px);--cap:max(4vh,env(safe-area-inset-top))}
+#bikeStudio:active{cursor:grabbing}
+#bikeStudio .bikeBrand{position:absolute;left:var(--edge);top:var(--cap);display:grid;gap:4px}
+#bikeStudio small{font:italic 900 13px Arial,sans-serif;letter-spacing:.2em;color:#ad0b24}
+#bikeStudio strong{font:italic 800 clamp(24px,3.3vw,52px)/1.1 Arial,sans-serif;letter-spacing:-.045em}
+#bikeStudio button{background:#171b23;display:inline-flex;min-height:42px;padding:0 18px;border-radius:25px;color:white;align-items:center;font:600 14px system-ui;cursor:pointer}
+#bikeReturn{position:absolute;right:var(--edge);top:var(--cap)}
+#bikeStudio .bikeSpecs,#bikeStudio .bikeGuide{position:absolute;bottom:max(5vh,env(safe-area-inset-bottom));left:var(--edge);height:42px;display:flex;align-items:center;font-size:13px}
+#bikeStudio .bikeGuide{left:auto;right:var(--edge);gap:18px}
+#bikeStudio #bikeZoom{background:#ffffffb5;color:#161b21;border:1px solid #272e3838}
+#bikeStudio button:focus-visible{outline:3px solid #ae173d;outline-offset:3px}
+body.racing #gateHelp,body.racing #firstSteps{display:none!important}
+body.racing #journey{left:var(--pad);transform:none}
+@media(max-width:820px){#bikeStudio .bikeSpecs{bottom:16vh;left:0;width:100%;justify-content:center;font-size:12px}
+ #bikeStudio .bikeGuide{width:100%;justify-content:center;right:0;font-size:12px}
+ #bikeStudio button{font-size:13px;padding-inline:14px}
+ #bikeStudio .bikeBrand{top:18vh}
+ body.racing #cameraName{letter-spacing:1px}
+ body.racing #transport .modes{gap:0}
+ body.racing #transport button{padding:0 8px}
+}
+@media(max-height:510px){#bikeStudio .bikeBrand{top:10px}#bikeStudio .bikeSpecs{display:none}#bikeStudio .bikeGuide{bottom:6px}#bikeStudio #bikeReturn{top:10px}}
+@media(max-width:354px){body.racing #transport output{display:none}}
+@media (max-height:530px) and (min-width:580px){
+ body.racing #journey{left:50%;transform:translateX(-50%);bottom:14px}
+ body.racing #transport{bottom:72px}
+}
+
 .modes,#elevators{display:flex;align-items:center;gap:2px;padding:4px;color:#fff;background:#0a272de3;box-shadow:0 4px 22px #021c2536;border:1px solid #ecfffa42;border-radius:30px;backdrop-filter:blur(14px)}
 #transport button{min-height:36px;padding:0 11px;gap:6px;border-radius:22px;touch-action:none;font-size:13px;font-weight:600}
 #transport button:hover{background:#dffefc25}
@@ -437,7 +466,7 @@ body.booting footer,body.booting header,body.booting #toolbar,body.booting #assi
 </style></head><body class="booting">
 <div id="opening">
  <article>
-  <div class="bootLine"><strong id="placeBoot">厦马校园漫游</strong><span id="portion">第 128 版</span></div>
+  <div class="bootLine"><strong id="placeBoot">厦马校园漫游</strong><span id="portion">第 129 版</span></div>
   <progress id="adv" max="100" aria-label="载入进度"></progress>
   <span id="phase" role="status">正在打开校园…</span><span id="transferText"></span>
   <div class="links"><a id="tryAgain" href="" hidden>重新加载</a><a id="panoOption" href="?lite=1#17">轻量全景</a><a href="厦马步行导航-第一百零三版修订-口袋地图.html">步行地图 ↗</a></div>
@@ -447,14 +476,30 @@ body.booting footer,body.booting header,body.booting #toolbar,body.booting #assi
 <script>
 var campusBoot=(function(){
  var el=function(id){return document.getElementById(id)},cover=el('opening'),again=el('tryAgain'),pano=el('panoOption');
- var route=new URL(location.href),lite=route.searchParams.get('lite')==='1';
+ var route=new URL(location.href),phone=/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&(/Mac/.test(navigator.platform)||Math.min(screen.width,screen.height)<900));
+ // Never let a reloaded web view repeatedly boot a 3D scene after an OS memory kill.
+ var ticket=route.searchParams.get('once'),start3d=false;
+ if(phone&&ticket){
+  try{start3d=sessionStorage.getItem('xmum-open')===ticket;sessionStorage.removeItem('xmum-open')}catch(e){}
+ }
+ route.searchParams.delete('once');
+ var lite=route.searchParams.get('lite')==='1'||(phone&&!start3d);
+ if(ticket)history.replaceState(null,'',route.href);
+ function request3D(url){
+  if(phone){
+   var token=Date.now().toString(36);
+   try{sessionStorage.setItem('xmum-open',token);url.searchParams.set('once',token)}
+   catch(e){el('explore').textContent='浏览器限制了 3D';return}
+  }
+  location.assign(url.href);
+ }
  if(!route.hash && /\/(index\.html)?$/.test(route.pathname)){
    route.hash='south-gate';history.replaceState(null,'',route.href);
  }
  route.searchParams.set('lite','1');pano.href=route.href;
  route.searchParams.delete('lite');
  var full=route.href;
- if(lite){pano.href=full;pano.textContent='打开 3D 漫游'}
+ if(lite){pano.href='gate-m.jpg';pano.textContent='查看南门图片'}
  again.onclick=function(e){e.preventDefault();location.reload()};
  var active=true,failed=false,last=Date.now(),bar=el('adv'),phase=el('phase'),sub=el('transferText');
  function status(label,pct,note){
@@ -466,7 +511,7 @@ var campusBoot=(function(){
   if(failed)return;
   failed=true;active=true;cover.hidden=false;again.hidden=false;bar.hidden=true;
   el('portion').textContent='';phase.textContent=reason;sub.textContent=detail||'';
-  if(lite){pano.textContent='查看南门图片';pano.href='gate.jpg'}
+  if(lite){pano.textContent='查看南门图片';pano.href='gate-m.jpg'}
  }
  var watch=setInterval(function(){
   if(!active||failed)return;
@@ -483,7 +528,7 @@ var campusBoot=(function(){
  document.addEventListener('webglcontextlost',function(){fail('浏览器的 3D 画面已中断。','可关闭其他占用显存的页面后重试，或切到轻量全景。')},true);
  addEventListener('keydown',function(e){if(active&&!['Tab','Enter',' '].includes(e.key))e.stopPropagation()},true);
  if(lite)status('正在打开轻量全景…',0,'可拖动环视和切换地点，无需下载 3D 模型。');
- return {lite:lite,full:full,status:status,fail:fail,finish:finish,active:function(){return active&&!failed},
+ return {lite:lite,full:full,phone:phone,request3D:request3D,status:status,fail:fail,finish:finish,active:function(){return active&&!failed},
  label:function(name){el('placeBoot').textContent=name}};
 })();
 </script>
@@ -577,6 +622,12 @@ var campusBoot=(function(){
  </div>
 </section>
 
+<section id="bikeStudio" hidden aria-label="公路车展示" role="dialog" aria-modal="true">
+ <div class="bikeBrand"><small>SPECIALIZED</small><strong>S-Works Tarmac SL8</strong></div>
+ <button id="bikeReturn">返回骑行　↗</button>
+ <div class="bikeSpecs"><b>56 码</b>　/　SRAM RED AXS　/　Roval Rapide CLX III</div>
+ <div class="bikeGuide">拖动旋转　·　上下调整视角<button id="bikeZoom">放大细节</button></div>
+</section>
 <div class="ui" id="tripHud" hidden>
  <button type="button" class="glass" id="sit" aria-keyshortcuts="C" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v7M5 12h14a2 2 0 0 1 2 2v2H3v-2a2 2 0 0 1 2-2ZM6 16l-1 5m13-5 1 5"/></svg><span id="sitLabel">坐下</span><small id="sitName"></small><kbd>C</kbd></button>
  <div id="person"><div id="portrait" hidden></div><div><em id="cameraName">第一人称</em><b id="tripName"></b><div id="tripLine"></div></div></div>
@@ -591,7 +642,7 @@ var campusBoot=(function(){
   <div class="modes">
    <button id="ride" title="E 切换自行车"><svg viewBox="0 0 24 24"><circle cx="5" cy="16" r="4"/><circle cx="19" cy="16" r="4"/><path d="m5 16 4-8 4 8H5m8 0 3-8H9M7 6h3m9 10L15 4h-3"/></svg><span id="rideText">骑行</span><kbd>E</kbd></button>
    <button id="fly" title="F 起飞或降落"><svg viewBox="0 0 24 24"><path d="m21 3-6 18-4-8-8-4 18-6Zm0 0L11 13"/></svg><span id="flyText">飞行</span><kbd>F</kbd></button>
-   <output id="meter">0 km/h</output>
+   <button id="bikeView" title="查看整车" hidden>看车<kbd>V</kbd></button><output id="meter">0 km/h</output>
   </div>
   <div id="elevators"><button data-k=" " aria-label="上升">↑</button><button data-k="q" aria-label="下降">↓</button><output id="elevation" title="相对起飞点的模型高度"></output><button id="returnFlight" title="G 返回起飞点">返航</button></div>
  </div>
@@ -603,7 +654,7 @@ var campusBoot=(function(){
 'use strict';
 const scenes=[{"name":"D 区上空","cat":"航拍","ref":"https://vt.xmu.edu.my/?scene=66b5e5a079c2094e849ad2cf","p":[284.0,98,-3.0],"yaw":-1.7936965591232723,"pitch":-0.8691638805097077,"time":17.5,"exp":1.0,"fov":90,"desc":"五栋十字形宿舍沿环路排开，D6 背后是扇形停车场。","id":0,"cover":"s0.jpg","faces":["s0-0.jpg","s0-1.jpg","s0-2.jpg","s0-3.jpg","s0-4.jpg","s0-5.jpg"]},{"name":"D6 环廊","cat":"生活","ref":"https://vt.xmu.edu.my/?scene=66b988ae79c2097a319aeae5","p":[264.0,5.97,-58.0],"yaw":-1.5707963267948966,"pitch":0.073,"time":16,"exp":1.0,"fov":90,"desc":"底层绕过正中的砖墙，从两侧玻璃门进。去一楼或二楼，正对正门，到右边沿红砖墙直上。一楼正对电梯，左转进餐厅。继续上楼要转身，走横栏外侧的梯段。","id":1,"cover":"s1.jpg","faces":["s1-0.jpg","s1-1.jpg","s1-2.jpg","s1-3.jpg","s1-4.jpg","s1-5.jpg"]},{"name":"D6 餐厅","cat":"生活","ref":"https://vt.xmu.edu.my/?scene=66c4648db0178beb625cd3d4","p":[264.0,10.67,-80.2],"yaw":-1.5707963267948966,"pitch":-0.028695824579551634,"time":16,"exp":1.22,"fov":90,"desc":"沿档口前的过道到侧门，从电梯和 101 号店前的平台可沿红砖墙下楼。","id":2,"cover":"s2.jpg","faces":["s2-0.jpg","s2-1.jpg","s2-2.jpg","s2-3.jpg","s2-4.jpg","s2-5.jpg"]},{"name":"宿舍之间","cat":"生活","ref":"https://vt.xmu.edu.my/?scene=66b5e5a079c2094e849ad2cf","p":[243.5,8.14,-55.41],"yaw":2.598007331857435,"pitch":0.2579299406560622,"time":16,"exp":1.0,"fov":90,"desc":"从楼间看 D4 的红砖基座、白色窗格和屋顶机房。","id":3,"cover":"s3.jpg","faces":["s3-0.jpg","s3-1.jpg","s3-2.jpg","s3-3.jpg","s3-4.jpg","s3-5.jpg"]},{"name":"北侧停车场","cat":"航拍","ref":"https://vt.xmu.edu.my/?scene=66b5e5a079c2094e849ad2cf","p":[249.0,57,-196.0],"yaw":1.35970299357215,"pitch":-0.628203968841548,"time":16,"exp":1.0,"fov":90,"desc":"沿扇形车道向南看，远处是食堂、宿舍和芙蓉湖。","id":4,"cover":"s4.jpg","faces":["s4-0.jpg","s4-1.jpg","s4-2.jpg","s4-3.jpg","s4-4.jpg","s4-5.jpg"]},{"name":"凌云组团","cat":"航拍","ref":"https://vt.xmu.edu.my/?scene=66bd7a229ff91861d919a3b7","p":[49.0,82,-10.0],"yaw":-1.687905071361761,"pitch":-0.5793998236609554,"time":16,"exp":1.0,"fov":90,"desc":"凌云宿舍环绕 LY3，红瓦屋顶开有三角形百叶窗。","id":5,"cover":"s5.jpg","faces":["s5-0.jpg","s5-1.jpg","s5-2.jpg","s5-3.jpg","s5-4.jpg","s5-5.jpg"]},{"name":"凌云食堂","cat":"生活","ref":"https://vt.xmu.edu.my/?scene=66d00b0a88c80b7d48cac2ca","p":[40.956808015350575,10.17,-59.84568730373554],"yaw":-1.6227963267948966,"pitch":0.027,"time":18,"exp":1.0,"fov":90,"desc":"穿过中间两根红柱，在 KK 前向左或向右上楼。通往 1F 的上段接法为模拟。","id":6,"cover":"s6.jpg","faces":["s6-0.jpg","s6-1.jpg","s6-2.jpg","s6-3.jpg","s6-4.jpg","s6-5.jpg"]},{"name":"阶梯教室","cat":"教学","ref":"https://vt.xmu.edu.my/?scene=660a51e4d7a6371a824560ac","p":[-49.36521908671519,9.58,176.12243556017253],"yaw":-2.281046813581161,"pitch":-0.12933284533912795,"time":16,"exp":1.16,"fov":90,"desc":"沿右侧台阶望向讲台，抬头能看见成排灯槽和投影机。","id":7,"cover":"s7.jpg","faces":["s7-0.jpg","s7-1.jpg","s7-2.jpg","s7-3.jpg","s7-4.jpg","s7-5.jpg"],"room":"Lecture theatre","mesh":0},{"name":"智慧教室","cat":"教学","ref":"https://vt.xmu.edu.my/?scene=67170ea5dcdd425cab718fea","p":[1.8625844496316535,7.63,158.63386288127538],"yaw":-1.8402743826114247,"pitch":-0.016229261809547035,"time":16,"exp":1.12,"fov":90,"desc":"两侧是玻璃隔断与浅色窗帘，独立课桌留出中央走道。","id":8,"cover":"s8.jpg","faces":["s8-0.jpg","s8-1.jpg","s8-2.jpg","s8-3.jpg","s8-4.jpg","s8-5.jpg"],"room":"Smart classroom","mesh":1},{"name":"陈嘉庚展区","cat":"教学","ref":"https://vt.xmu.edu.my/?scene=65fbe854e721fa05967778de","p":[147.80872294333955,7.739999999999999,142.74397765597283],"yaw":3.023823915993835,"pitch":0.016030774462182422,"time":16,"exp":1.23,"fov":90,"desc":"木框里的「謙益公司」挂轴与「南洋商報」牌匾。","id":9,"cover":"s9.jpg","faces":["s9-0.jpg","s9-1.jpg","s9-2.jpg","s9-3.jpg","s9-4.jpg","s9-5.jpg"],"room":"Tan Kah Kee exhibition","mesh":2},{"name":"凌云双人间","cat":"生活","ref":"https://vt.xmu.edu.my/?scene=65aa396b88e74b06d2d9d3ac","p":[-71.01494409958568,8.69,-48.87290407752581],"yaw":-2.2299370612109164,"pitch":-0.1141175994047438,"time":16,"exp":1.08,"fov":90,"desc":"浅色地砖，书桌和双床分列两侧，空调在窗户上方。","id":10,"cover":"s10.jpg","faces":["s10-0.jpg","s10-1.jpg","s10-2.jpg","s10-3.jpg","s10-4.jpg","s10-5.jpg"],"room":"LY twin room","mesh":3},{"name":"D 区双人间","cat":"生活","ref":"https://vt.xmu.edu.my/?scene=65c4861d01a4203718de1e8d","p":[357.60187552638786,9.82,-59.08269012555898],"yaw":-1.423627259463635,"pitch":-0.1089897497771533,"time":16,"exp":1.13,"fov":90,"desc":"四道开槽床头、床下抽屉、浅棕色地砖与深色洗漱区。","id":11,"cover":"s11.jpg","faces":["s11-0.jpg","s11-1.jpg","s11-2.jpg","s11-3.jpg","s11-4.jpg","s11-5.jpg"],"room":"D twin room","mesh":4},{"name":"自助洗衣房","cat":"生活","ref":"https://vt.xmu.edu.my/?scene=65aa396b7075a577cf63fd83","p":[316.0865011150943,6.04,-88.24034104333752],"yaw":-1.8865077530808638,"pitch":-0.03713417599955964,"time":16,"exp":1.18,"fov":90,"desc":"叠放式洗衣设备、粉色控制台和靠窗折衣台。","id":12,"cover":"s12.jpg","faces":["s12-0.jpg","s12-1.jpg","s12-2.jpg","s12-3.jpg","s12-4.jpg","s12-5.jpg"],"room":"Residence laundry","mesh":5},{"name":"南门上空","cat":"航拍","ref":"https://vt.xmu.edu.my/?scene=66978e58642a55953850aae5","p":[91.0,101,297.0],"yaw":-1.6760398344236676,"pitch":-0.5573706551791695,"time":16,"exp":1.0,"fov":90,"desc":"由南门向内看，教学楼的四片红瓦屋面围绕中央采光井。","id":13,"cover":"s13.jpg","faces":["s13-0.jpg","s13-1.jpg","s13-2.jpg","s13-3.jpg","s13-4.jpg","s13-5.jpg"]},{"name":"校园中轴","cat":"航拍","ref":"https://vt.xmu.edu.my/?scene=66978e582ceefa8b72338c70","p":[138.0,104,82.0],"yaw":-2.1962813670341257,"pitch":-0.8242586029015853,"time":18.2,"exp":1.0,"fov":90,"desc":"教学区、宿舍区和运动区沿湖岸展开。","id":14,"cover":"s14.jpg","faces":["s14-0.jpg","s14-1.jpg","s14-2.jpg","s14-3.jpg","s14-4.jpg","s14-5.jpg"]},{"name":"运动区","cat":"航拍","ref":"https://vt.xmu.edu.my/?scene=66978e58642a552de450aae4","p":[230.0,99,151.0],"yaw":-0.08526286944052945,"pitch":-0.6750458936941852,"time":16.2,"exp":1.0,"fov":90,"desc":"跑道、球场、看台和室内泳池之间的步行路线。","id":15,"cover":"s15.jpg","faces":["s15-0.jpg","s15-1.jpg","s15-2.jpg","s15-3.jpg","s15-4.jpg","s15-5.jpg"]},{"name":"南门","cat":"湖畔","ref":"https://vt.xmu.edu.my/?scene=66978e58642a55953850aae5","p":[88.65283048410389,7.51,289.0165465347747],"yaw":-1.6747963267948967,"pitch":0.015236915976117487,"time":3.4,"exp":1.0,"fov":90,"desc":"从繁体校名与喷泉开始，沿主轴望向图书馆。","id":16,"cover":"s16.jpg","faces":["s16-0.jpg","s16-1.jpg","s16-2.jpg","s16-3.jpg","s16-4.jpg","s16-5.jpg"]},{"name":"A3 中庭","cat":"教学","ref":"https://vt.xmu.edu.my/?scene=65a7545f3fa79673764006d4","p":[76.8163951444539,21.7,152.01508158475934],"yaw":-1.9520218723570146,"pitch":-0.8044738040814493,"time":13.3,"exp":1.0,"fov":90,"desc":"从上层回廊俯瞰中央楼梯，向上看穹顶。","id":17,"cover":"s17.jpg","faces":["s17-0.jpg","s17-1.jpg","s17-2.jpg","s17-3.jpg","s17-4.jpg","s17-5.jpg"]},{"name":"弧窗阅读区","cat":"教学","ref":"https://vt.xmu.edu.my/?scene=65a7545f3fa79673764006d4","p":[74.892971322974,16.64,153.62344746445328],"yaw":-2.952405757031911,"pitch":0.06013669175420345,"time":12.2,"exp":1.0,"fov":90,"desc":"绕过弧形书架，看阅览席和中庭采光。","id":18,"cover":"s18.jpg","faces":["s18-0.jpg","s18-1.jpg","s18-2.jpg","s18-3.jpg","s18-4.jpg","s18-5.jpg"]},{"name":"B1 门廊","cat":"运动","ref":"https://vt.xmu.edu.my/?scene=66978e58642a552de450aae4","p":[278.0,5.31,50.0],"yaw":0.06241880999595735,"pitch":0.20570400744061157,"time":18.6,"exp":1.0,"fov":90,"desc":"沿阶梯抬头看通往健身房和泳池的入口。","id":19,"cover":"s19.jpg","faces":["s19-0.jpg","s19-1.jpg","s19-2.jpg","s19-3.jpg","s19-4.jpg","s19-5.jpg"]},{"name":"泳池","cat":"运动","ref":"https://vt.xmu.edu.my/?scene=66978e58642a552de450aae4","p":[318.0,17.93,64.0],"yaw":-0.40122879900484876,"pitch":0.0019527467521928254,"time":23.7,"exp":1.0,"fov":90,"desc":"从池边望向分道线、玻璃侧墙和顶棚钢梁。","id":20,"cover":"s20.jpg","faces":["s20-0.jpg","s20-1.jpg","s20-2.jpg","s20-3.jpg","s20-4.jpg","s20-5.jpg"]},{"name":"田径场","cat":"运动","ref":"https://vt.xmu.edu.my/?scene=66978e58642a552de450aae4","p":[351.0,5.09,238.0],"yaw":-1.6001996149989017,"pitch":0.02806872061341948,"time":17,"exp":1.0,"fov":90,"desc":"绿色草坪、八道跑道与两侧灯架。","id":21,"cover":"s21.jpg","faces":["s21-0.jpg","s21-1.jpg","s21-2.jpg","s21-3.jpg","s21-4.jpg","s21-5.jpg"]},{"name":"芙蓉湖红桥","cat":"湖畔","ref":"https://vt.xmu.edu.my/?scene=66978e582ceefa8b72338c70","p":[135.61,4.98,15.13],"yaw":-0.7065414349151279,"pitch":-0.13181845618605886,"time":35,"exp":1.0,"fov":90,"desc":"沿木板桥看两岸的林荫和湖面倒影。","id":22,"cover":"s22.jpg","faces":["s22-0.jpg","s22-1.jpg","s22-2.jpg","s22-3.jpg","s22-4.jpg","s22-5.jpg"]},{"name":"湖心音乐岛","cat":"湖畔","ref":"https://vt.xmu.edu.my/?scene=65e95ee6255cc5680ab06059","p":[-22.61427623079639,3.6,0.5123578410031907],"yaw":-0.022652513673004426,"pitch":0.0410907714982291,"time":43,"exp":1.0,"fov":90,"desc":"沿红杆向上看白色顶棚，转身看环形看台。","id":23,"cover":"s23.jpg","faces":["s23-0.jpg","s23-1.jpg","s23-2.jpg","s23-3.jpg","s23-4.jpg","s23-5.jpg"]},{"name":"湖畔咖啡馆","cat":"湖畔","ref":"https://vt.xmu.edu.my/?scene=65e1792394b642f56a15fac1","p":[11.998377360906654,3.39,-8.701691830057113],"yaw":2.1244061696781396,"pitch":0.003518090227275867,"time":41,"exp":1.0,"fov":90,"desc":"穿过舞台背后的弧形咖啡馆，留意临水座位。","id":24,"cover":"s24.jpg","faces":["s24-0.jpg","s24-1.jpg","s24-2.jpg","s24-3.jpg","s24-4.jpg","s24-5.jpg"]},{"name":"夜幕下的舞台","cat":"湖畔","ref":"https://vt.xmu.edu.my/?scene=65e95ee6255cc5680ab06059","p":[-25.425872771185713,8.78,15.96167578368502],"yaw":-0.5944336878506847,"pitch":-0.1348533460731303,"time":60,"exp":1.0,"fov":90,"desc":"从看台望向空舞台与晚霞。","id":25,"cover":"s25.jpg","faces":["s25-0.jpg","s25-1.jpg","s25-2.jpg","s25-3.jpg","s25-4.jpg","s25-5.jpg"]},{"name":"A1 柱廊","cat":"教学","ref":"https://vt.xmu.edu.my/?scene=66978e58642a55953850aae5","p":[-41.879934349063376,6.89,201.98059118651753],"yaw":-2.0292066655335383,"pitch":0.27946270890512015,"time":16,"exp":1.0,"fov":90,"desc":"从广场沿带状铺装走近教学楼，柱廊下设有休息长椅。","id":26,"cover":"s26.jpg","faces":["s26-0.jpg","s26-1.jpg","s26-2.jpg","s26-3.jpg","s26-4.jpg","s26-5.jpg"]},{"name":"广场台阶","cat":"教学","ref":"https://vt.xmu.edu.my/?scene=66978e58642a55953850aae5","p":[107.8765973681248,7.04,187.5828174956192],"yaw":-2.4519450360122232,"pitch":0.2781682420652085,"time":16,"exp":1.0,"fov":90,"desc":"阶梯上方的棕榈树、观景栏杆和教学楼天际线。","id":27,"cover":"s27.jpg","faces":["s27-0.jpg","s27-1.jpg","s27-2.jpg","s27-3.jpg","s27-4.jpg","s27-5.jpg"]},{"name":"陈嘉庚像","cat":"湖畔","ref":"https://vt.xmu.edu.my/?scene=66978e58642a55953850aae5","p":[88.39656332031319,3.7299999999999995,255.35125243030024],"yaw":-2.0830670221838847,"pitch":0.23918247626658637,"time":5.3,"exp":1.0,"fov":90,"desc":"花坛环绕铜像，向前是草坪和校园中轴。","id":28,"cover":"s28.jpg","faces":["s28-0.jpg","s28-1.jpg","s28-2.jpg","s28-3.jpg","s28-4.jpg","s28-5.jpg"]},{"name":"D6 窗边","cat":"生活","ref":"https://vt.xmu.edu.my/?scene=66c4648db0178beb625cd3d4","p":[264.0,10.67,-72.3],"yaw":1.3188014072684693,"pitch":-0.06876883813729567,"time":16,"exp":1.13,"fov":90,"desc":"窗边可看见广场。去外梯请沿档口前的过道走到侧门。","id":29,"cover":"s29.jpg","faces":["s29-0.jpg","s29-1.jpg","s29-2.jpg","s29-3.jpg","s29-4.jpg","s29-5.jpg"]},{"name":"湖边风雨廊","cat":"生活","ref":"https://vt.xmu.edu.my/?scene=66b5e5a079c2094e849ad2cf","p":[304.0,6.06,-10.46],"yaw":-0.004999958333958216,"pitch":-0.01312408238461177,"time":17.8,"exp":1.0,"fov":90,"desc":"红瓦遮住湖畔步道，木桁架和两列立柱沿东西方向延伸。","id":30,"cover":"s30.jpg","faces":["s30-0.jpg","s30-1.jpg","s30-2.jpg","s30-3.jpg","s30-4.jpg","s30-5.jpg"]},{"name":"陈华春音乐厅","cat":"音乐厅","ref":"https://vt.xmu.edu.my/?scene=669a291f2ceefa7f6733ab35","p":[-148.5170878971591,6.95,206.81857666154264],"yaw":-0.17815140443712466,"pitch":0.22019084590861285,"time":16,"exp":1.12,"fov":77,"desc":"从弧形檐口下的玻璃门进入，右侧石柱上刻着竖排金字。","id":31,"cover":"s31.jpg","faces":["s31-0.jpg","s31-1.jpg","s31-2.jpg","s31-3.jpg","s31-4.jpg","s31-5.jpg"]},{"name":"主前厅","cat":"音乐厅","ref":"https://vt.xmu.edu.my/?scene=65b70a7c54a3aaa9ff6a8765","p":[-131.89132529202735,6.8100000000000005,195.58874951248092],"yaw":0.7643703713959714,"pitch":0.05718037896229783,"time":16,"exp":1.23,"fov":90,"desc":"穿过菱格灯柱，木格栅两侧的门通向观众席。","room":"Foyer","origin":[-126.54332008910687,5.25,201.87554840774834,-1.18],"limit":[9.35,3.14],"id":32,"cover":"s32.jpg","faces":["s32-0.jpg","s32-1.jpg","s32-2.jpg","s32-3.jpg","s32-4.jpg","s32-5.jpg"],"mesh":7},{"name":"从舞台看观众席","cat":"音乐厅","ref":"https://vt.xmu.edu.my/?scene=65b70a7c54a3aaa5de6a8766","p":[-93.80516807507199,7.55,188.5393007081162],"yaw":2.759379806976602,"pitch":0.12080236136897148,"time":16,"exp":1.36,"fov":85,"desc":"沿舞台前的宽阶走下去，左右两条过道都可以通往最后一排。","room":"Concert hall","origin":[-105.0,5.25,193.0,-1.18],"limit":[10.08,18.15],"id":33,"cover":"s33.jpg","faces":["s33-0.jpg","s33-1.jpg","s33-2.jpg","s33-3.jpg","s33-4.jpg","s33-5.jpg"],"mesh":6},{"name":"从观众席看舞台","cat":"音乐厅","ref":"https://vt.xmu.edu.my/?scene=65b70a7c7a9a197926f54a3b","p":[-107.86703088543489,8.86,204.57479303927124],"yaw":-0.9864059758609023,"pitch":-0.01246632150547661,"time":16,"exp":1.39,"fov":81,"desc":"沿右侧过道向下，走近台口的返听音箱和白色折面声学墙。","room":"Concert hall","origin":[-105.0,5.25,193.0,-1.18],"limit":[10.08,18.15],"id":34,"cover":"s34.jpg","faces":["s34-0.jpg","s34-1.jpg","s34-2.jpg","s34-3.jpg","s34-4.jpg","s34-5.jpg"],"mesh":6},{"name":"化妆间","cat":"音乐厅","ref":"https://vt.xmu.edu.my/?scene=66cda4e5d05a054231de2683","p":[-88.25438660599332,6.8100000000000005,179.88217502562014],"yaw":0.26594579330890045,"pitch":-0.08073902795370573,"time":16,"exp":1.17,"fov":90,"desc":"两面长墙各有三组木框灯镜，黑色折椅收在台前。","room":"Makeup","origin":[-85.33394597695644,5.25,180.35538378744803,-1.18],"limit":[2.01,2.71],"id":35,"cover":"s35.jpg","faces":["s35-0.jpg","s35-1.jpg","s35-2.jpg","s35-3.jpg","s35-4.jpg","s35-5.jpg"],"mesh":8},{"name":"候场室","cat":"音乐厅","ref":"https://vt.xmu.edu.my/?scene=66cda4e5a611a97f01eedb8e","p":[-83.36480289507482,6.8100000000000005,189.62409327275813],"yaw":-0.6491745229217176,"pitch":-0.043708590164080345,"time":16,"exp":1.2,"fov":81,"desc":"挂衣架旁是台上盆和三折镜，镜框两边嵌着灯带。","room":"Green room","origin":[-82.13417745227463,5.25,188.1220742916754,-1.18],"limit":[2.26,2.68],"id":36,"cover":"s36.jpg","faces":["s36-0.jpg","s36-1.jpg","s36-2.jpg","s36-3.jpg","s36-4.jpg","s36-5.jpg"],"mesh":9},{"name":"贵宾室","cat":"音乐厅","ref":"https://vt.xmu.edu.my/?scene=65b70a7c54a3aa3cb86a8768","p":[-130.75184074547397,12.110000000000001,198.22332252687363],"yaw":-0.2529206982337864,"pitch":-0.09685133870870112,"time":16,"exp":1.39,"fov":90,"desc":"单人扶手椅与深色边几相间摆放，转身可以看到落地帘。","room":"Reception","origin":[-128.08994447458403,10.55,197.7539524777417,-1.18],"limit":[3.67,2.72],"id":37,"cover":"s37.jpg","faces":["s37-0.jpg","s37-1.jpg","s37-2.jpg","s37-3.jpg","s37-4.jpg","s37-5.jpg"],"mesh":10},{"name":"媒体室","cat":"音乐厅","ref":"https://vt.xmu.edu.my/?scene=65b70a7c7a9a1969bef54a3a","p":[-126.24009806060717,12.110000000000001,208.9645085854777],"yaw":-0.924635092305582,"pitch":0.04667940457286661,"time":16,"exp":1.38,"fov":90,"desc":"四边灯槽围住天花，蓝绿色软包墙中央是显示屏。","room":"Media room","origin":[-124.73780602015546,10.55,205.89048538693228,-1.18],"limit":[3.68,2.9],"id":38,"cover":"s38.jpg","faces":["s38-0.jpg","s38-1.jpg","s38-2.jpg","s38-3.jpg","s38-4.jpg","s38-5.jpg"],"mesh":11},{"name":"单元操作 II 实验室","cat":"教学","ref":"https://vt.xmu.edu.my/?scene=6642cdf81c6bc2a2513b8393","p":[208.26643235153762,7.66,153.12452950147667],"yaw":-1.496645929985809,"pitch":-0.0055896750466952125,"time":16,"exp":1.23,"fov":82,"desc":"两扇高窗之间是双屏工作台。沿黑黄地标线往前走，可以看清设备和金属台车。","room":"CME lab","origin":[208,6.1,151.2,-0.22],"limit":[3.77,4.78],"id":39,"cover":"s39.jpg","faces":["s39-0.jpg","s39-1.jpg","s39-2.jpg","s39-3.jpg","s39-4.jpg","s39-5.jpg"],"mesh":12},{"name":"音乐厅上空","cat":"航拍","ref":"https://vt.xmu.edu.my/?scene=669a291f2ceefa7f6733ab35","p":[-176.85264826487628,46.25,194.48220690997255],"yaw":0.021614114802490716,"pitch":-0.46446610773035485,"time":17.5,"exp":1.0,"fov":74,"desc":"从音乐厅前方俯瞰弧形门廊与教学楼的衔接。","id":40,"cover":"s40.jpg","faces":["s40-0.jpg","s40-1.jpg","s40-2.jpg","s40-3.jpg","s40-4.jpg","s40-5.jpg"]},{"name":"CME 仿真实训大厅","cat":"教学","ref":"https://vt.xmu.edu.my/?scene=660e7df8d25ad5746b61ad34","p":[203.88354318026958,12.350000000000001,157.05272997283373],"yaw":-0.8475519391033204,"pitch":0.09837386253413766,"time":16,"exp":1.22,"fov":83,"desc":"黄色护栏沿双层平台延伸，展示板与立式罐体分列通道两侧。","room":"CME process simulation","origin":[208.0,10.72,151.199997,-0.22],"limit":[8.04,9.14],"blocked":[[-8.12,-7.0,0.27,0.27],[-8.12,-3.5,0.27,0.27],[-8.12,0.0,0.27,0.27],[-8.12,3.5,0.27,0.27],[-8.12,7.0,0.27,0.27],[4.52,0.0,3.49,7.5],[-4.285,-4.0,0.68,0.975],[-6.4,-4.0,0.51,1.335],[-4.285,1.0,0.68,0.975],[-6.4,1.0,0.51,1.335],[-4.285,5.5,0.68,0.975],[-6.4,5.5,0.51,1.335]],"layer":1,"detail":"主视图","id":41,"cover":"s41.jpg","faces":["s41-0.jpg","s41-1.jpg","s41-2.jpg","s41-3.jpg","s41-4.jpg","s41-5.jpg"],"mesh":13},{"name":"SOC 录音室","cat":"传媒","ref":"https://vt.xmu.edu.my/?scene=660e7df8d25ad58e3a61ad36","p":[136.66696811420474,12.33,136.56347595110236],"yaw":-1.6855490174729244,"pitch":-0.07887996787050645,"time":16,"exp":1.38,"fov":83,"desc":"穿过两支话筒之间的空隙，近看耳机、网罩、打孔谱架和地面的连线。","room":"SOC voice studio","origin":[136.528717,10.74,134.76651,-0.04],"limit":[2.74,3.09],"blocked":[[-0.898,-0.45,0.55,0.695],[0.898,-0.45,0.55,0.695]],"layer":2,"detail":"主视图","id":42,"cover":"s42.jpg","faces":["s42-0.jpg","s42-1.jpg","s42-2.jpg","s42-3.jpg","s42-4.jpg","s42-5.jpg"],"mesh":14},{"name":"SOC 摄影棚","cat":"传媒","ref":"https://vt.xmu.edu.my/?scene=660e7df8d25ad55a8661ad37","p":[147.36355470333027,12.3,139.1132624170444],"yaw":-1.5307963267948972,"pitch":-0.03892114474926684,"time":16,"exp":1.22,"fov":83,"desc":"两盏柔光灯面向白色弧形无缝背景，右手边是深色遮光帘。","room":"SOC photography","origin":[147.519913,10.74,135.20639,-0.04],"limit":[5.64,4.64],"blocked":[[0.0,-4.38,3.585,0.575],[-2.46,0.29,0.535,0.506],[2.46,0.29,0.535,0.506]],"layer":3,"detail":"预览图","id":43,"cover":"s43.jpg","faces":["s43-0.jpg","s43-1.jpg","s43-2.jpg","s43-3.jpg","s43-4.jpg","s43-5.jpg"],"mesh":15},{"name":"SOC 剪辑机房","cat":"传媒","ref":"https://vt.xmu.edu.my/?scene=660e7df8ce888720cdb20c94","p":[156.7357147020503,12.3,155.00076557703588],"yaw":-1.5307963267948963,"pitch":-0.03155517892022923,"time":16,"exp":1.22,"fov":83,"desc":"银色一体机、键盘和鼠标沿长桌排开，讲台设在投影幕右侧。","room":"SOC editing suite","origin":[156.952057,10.74,149.595093,-0.04],"limit":[6.64,6.14],"blocked":[[3.94,-4.875,0.875,0.405],[-3.387,-2.696,2.415,0.705],[-3.387,-0.563,2.415,0.705],[-3.387,1.57,2.415,0.705],[-3.387,3.703,2.415,0.705],[3.387,-2.696,2.415,0.705],[3.387,-0.563,2.415,0.705],[3.387,1.57,2.415,0.705],[3.387,3.703,2.415,0.705]],"layer":4,"detail":"预览图","id":44,"cover":"s44.jpg","faces":["s44-0.jpg","s44-1.jpg","s44-2.jpg","s44-3.jpg","s44-4.jpg","s44-5.jpg"],"mesh":16},{"name":"ICT 电脑室","cat":"教学","ref":"https://vt.xmu.edu.my/?scene=661e44c4fb11a67397935821","p":[138.75011870205032,12.3,154.2809625770359],"yaw":-1.5307963267948963,"pitch":-0.03155517892022923,"time":16,"exp":1.22,"fov":83,"desc":"沿 U 形电脑桌中间走向白板，留意墙上的挂钟。","room":"ICT computer suite","origin":[138.966461,10.74,148.87529,-0.04],"limit":[6.64,6.14],"blocked":[[3.94,-4.875,0.875,0.405],[-5.38,-2.931,0.705,1.055],[-5.38,-0.798,0.705,1.055],[-5.38,1.335,0.705,1.055],[-3.387,3.703,2.415,0.705],[5.38,-2.931,0.705,1.055],[5.38,-0.798,0.705,1.055],[5.38,1.335,0.705,1.055],[3.387,3.703,2.415,0.705]],"layer":5,"detail":"预览图","id":45,"cover":"s45.jpg","faces":["s45-0.jpg","s45-1.jpg","s45-2.jpg","s45-3.jpg","s45-4.jpg","s45-5.jpg"],"mesh":17},{"name":"创客空间","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=659dfca73fa796ea483fd917","p":[52.92027639330401,17.33,135.57195250700204],"yaw":-1.674796326794896,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"穿过电脑工作台，蓝绿色方格柜上排列着微缩建筑，背后是木书架。","room":"Maker space","origin":[52.538765,15.77,131.916809,0.104],"limit":[5.54,4.405],"blocked":[[0.0,-4.53,4.865,0.235],[-2.957,-2.005,1.815,0.295],[-2.957,1.118,1.895,1.245],[2.957,-2.005,1.815,0.295],[2.957,1.118,1.895,1.245]],"layer":6,"detail":"主视图","id":46,"cover":"s46.jpg","faces":["s46-0.jpg","s46-1.jpg","s46-2.jpg","s46-3.jpg","s46-4.jpg","s46-5.jpg"],"mesh":18},{"name":"数字墙","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=65a4a9a17075a5ba9d63dc5f","p":[53.95840039330401,17.33,145.51792150700203],"yaw":-1.674796326794896,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"六联屏上是为这面墙绘制的暮色剪影，五张矮凳对着屏幕。","room":"Digital wall","origin":[53.576889,15.77,141.862778,0.104],"limit":[5.54,4.405],"blocked":[[-3.312,-2.812,0.417,0.417],[-1.656,-2.812,0.417,0.417],[0.0,-2.812,0.417,0.417],[1.656,-2.812,0.417,0.417],[3.312,-2.812,0.417,0.417],[-3.32,2.23,1.32,1.275],[3.32,2.23,1.32,1.275]],"layer":7,"detail":"主视图","id":47,"cover":"s47.jpg","faces":["s47-0.jpg","s47-1.jpg","s47-2.jpg","s47-3.jpg","s47-4.jpg","s47-5.jpg"],"mesh":19},{"name":"东南亚角","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=65b8582254a3aaf25f6a90d7","p":[54.99652839330401,17.33,155.46388950700205],"yaw":-1.674796326794896,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"开放式白色书架前放着红黄方凳，可以走近看书脊上的标签。","room":"Southeast Asia collection","origin":[54.615017,15.77,151.808746,0.104],"limit":[5.54,4.405],"blocked":[[0.0,-4.575,4.375,0.195],[-2.85,-2.45,2.045,0.303],[-2.85,-0.415,2.045,0.303],[-4.927,3.452,0.281,0.281],[4.927,3.452,0.281,0.281],[1.321,-1.875,0.411,0.405],[1.321,0.258,0.411,0.405],[2.55,-1.875,0.411,0.405],[2.55,0.258,0.411,0.405],[3.779,-1.875,0.411,0.405],[3.779,0.258,0.411,0.405]],"layer":8,"detail":"主视图","id":48,"cover":"s48.jpg","faces":["s48-0.jpg","s48-1.jpg","s48-2.jpg","s48-3.jpg","s48-4.jpg","s48-5.jpg"],"mesh":20},{"name":"医学藏书区","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=65a7545f7075a5821563ed6b","p":[56.03465639330401,17.33,165.40985850700204],"yaw":-1.674796326794896,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"浅色书架与靠窗的双人阅览席之间留出主通道。","room":"Medical collection","origin":[55.653145,15.77,161.754715,0.104],"limit":[5.54,4.405],"blocked":[[0.0,-4.575,4.375,0.195],[-2.85,-2.45,2.045,0.303],[-2.85,-0.415,2.045,0.303],[-2.85,1.62,2.045,0.303],[-4.927,3.452,0.281,0.281],[4.927,3.452,0.281,0.281],[2.77,-2.02,1.23,0.68],[2.77,0.21,1.23,0.68],[2.77,2.44,1.23,0.68]],"layer":9,"detail":"预览图","id":49,"cover":"s49.jpg","faces":["s49-0.jpg","s49-1.jpg","s49-2.jpg","s49-3.jpg","s49-4.jpg","s49-5.jpg"],"mesh":21},{"name":"科学藏书区","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=65b85eab7a9a19f9c4f55350","p":[52.92027639330401,22.120001,135.57195250700204],"yaw":-1.674796326794896,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"沿木色书架端板走进双面书架之间。","room":"Science collection","origin":[52.538765,20.560001,131.916809,0.104],"limit":[5.54,4.405],"blocked":[[0.0,-4.575,4.375,0.195],[-2.85,-2.45,2.045,0.303],[-2.85,-0.415,2.045,0.303],[-2.85,1.62,2.045,0.303],[-4.927,3.452,0.281,0.281],[4.927,3.452,0.281,0.281],[2.77,-2.02,1.23,0.68],[2.77,0.21,1.23,0.68],[2.77,2.44,1.23,0.68]],"layer":10,"detail":"预览图","id":50,"cover":"s50.jpg","faces":["s50-0.jpg","s50-1.jpg","s50-2.jpg","s50-3.jpg","s50-4.jpg","s50-5.jpg"],"mesh":22},{"name":"中西文书区","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=65a0ea497075a525ed63ce67","p":[53.95840039330401,22.120001,145.51792150700203],"yaw":-1.674796326794896,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"低书架上方视线开阔，右侧双人桌靠窗。","room":"Chinese and Western books","origin":[53.576889,20.560001,141.862778,0.104],"limit":[5.54,4.405],"blocked":[[0.0,-4.575,4.375,0.195],[-2.85,-2.45,2.045,0.303],[-2.85,-0.415,2.045,0.303],[-2.85,1.62,2.045,0.303],[-4.927,3.452,0.281,0.281],[4.927,3.452,0.281,0.281],[2.77,-2.02,1.23,0.68],[2.77,0.21,1.23,0.68],[2.77,2.44,1.23,0.68]],"layer":11,"detail":"预览图","id":51,"cover":"s51.jpg","faces":["s51-0.jpg","s51-1.jpg","s51-2.jpg","s51-3.jpg","s51-4.jpg","s51-5.jpg"],"mesh":23},{"name":"课程指定用书","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=65a0ea4a3fa79682b83fe74d","p":[54.99652839330401,22.120001,155.46388950700205],"yaw":-1.674796326794896,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"指定用书按层陈列，架间留出取书通道。","room":"Course reserves","origin":[54.615017,20.560001,151.808746,0.104],"limit":[5.54,4.405],"blocked":[[0.0,-4.575,4.375,0.195],[-2.85,-2.45,2.045,0.303],[-2.85,-0.415,2.045,0.303],[-2.85,1.62,2.045,0.303],[-4.927,3.452,0.281,0.281],[4.927,3.452,0.281,0.281],[2.77,-2.02,1.23,0.68],[2.77,0.21,1.23,0.68],[2.77,2.44,1.23,0.68]],"layer":12,"detail":"预览图","id":52,"cover":"s52.jpg","faces":["s52-0.jpg","s52-1.jpg","s52-2.jpg","s52-3.jpg","s52-4.jpg","s52-5.jpg"],"mesh":24},{"name":"西文书库","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=65a7545f3fa79672544006d8","p":[56.309007459142954,22.120001,165.9191290565855],"yaw":-1.6747963267948962,"pitch":0.06390097658082407,"time":16,"exp":1.22,"fov":83,"desc":"左侧高窗旁是木桌，右侧通道经过通话间，三排白色书架之间可以穿行。","room":"Western stacks","origin":[55.653145,20.560001,161.754715,0.104],"limit":[5.54,4.405],"blocked":[[-0.32,4.611,0.105,0.101],[-5.8,0.0,0.106,4.735],[5.827,3.293,0.077,1.205],[5.827,-1.36,0.077,0.667],[5.827,-2.668,0.077,0.667],[5.827,-3.976,0.077,0.667],[5.804,1.836,0.097,0.087],[5.653,0.434,0.23,0.475],[5.43,-0.004,0.295,0.097],[5.43,0.092,0.389,0.097],[5.43,0.188,0.444,0.097],[5.43,0.284,0.474,0.097],[5.43,0.38,0.484,0.097],[5.43,0.476,0.484,0.097],[5.43,0.572,0.474,0.097],[5.43,0.668,0.444,0.097],[5.43,0.764,0.389,0.097],[5.43,0.86,0.295,0.097],[0.64,-0.94,2.441,0.303],[0.64,-2.539,2.441,0.303],[0.64,-4.138,2.441,0.303],[-4.92,1.729,0.24,0.255],[-3.9,1.729,0.24,0.255],[-4.92,3.363,0.24,0.255],[-3.9,3.363,0.24,0.255],[-4.41,2.546,1.101,0.574],[-4.92,-0.964,0.24,0.255],[-3.9,-0.964,0.24,0.255],[-4.92,0.67,0.24,0.255],[-3.9,0.67,0.24,0.255],[-4.41,-0.147,1.101,0.574],[-4.92,-3.657,0.24,0.255],[-3.9,-3.657,0.24,0.255],[-4.92,-2.023,0.24,0.255],[-3.9,-2.023,0.24,0.255],[-4.41,-2.84,1.101,0.574]],"layer":13,"detail":"预览图","id":53,"cover":"s53.jpg","faces":["s53-0.jpg","s53-1.jpg","s53-2.jpg","s53-3.jpg","s53-4.jpg","s53-5.jpg"],"mesh":25},{"name":"科技阅览角","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=65a7545f3fa79661304006d7","p":[52.92027639330401,26.97,135.57195250700204],"yaw":-1.674796326794896,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"红黄高背座椅与开架藏书相邻。","room":"Technology corner","origin":[52.538765,25.41,131.916809,0.104],"limit":[5.54,4.405],"blocked":[[0.0,-4.575,4.375,0.195],[-2.85,-2.45,2.045,0.303],[-2.85,-0.415,2.045,0.303],[-4.927,3.452,0.281,0.281],[4.927,3.452,0.281,0.281],[1.321,-1.875,0.411,0.405],[1.321,0.258,0.411,0.405],[2.55,-1.875,0.411,0.405],[2.55,0.258,0.411,0.405],[3.779,-1.875,0.411,0.405],[3.779,0.258,0.411,0.405]],"layer":14,"detail":"预览图","id":54,"cover":"s54.jpg","faces":["s54-0.jpg","s54-1.jpg","s54-2.jpg","s54-3.jpg","s54-4.jpg","s54-5.jpg"],"mesh":26},{"name":"西侧阅览长廊","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=65a4a9a13fa796616b3ff6d1","p":[53.95840039330401,26.97,145.51792150700203],"yaw":-1.9228337079521838,"pitch":0.17964628894906645,"time":16,"exp":1.22,"fov":83,"desc":"向上看两层通高的木书墙和上方横梁，窗边设置长凳。","room":"West reading gallery","origin":[53.576889,25.41,141.862778,0.104],"limit":[5.54,4.405],"blocked":[[-4.677,0.0,1.198,4.635],[4.63,-2.86,0.595,1.275],[4.63,0.0,0.595,1.275],[4.63,2.86,0.595,1.275]],"layer":15,"detail":"预览图","id":55,"cover":"s55.jpg","faces":["s55-0.jpg","s55-1.jpg","s55-2.jpg","s55-3.jpg","s55-4.jpg","s55-5.jpg"],"mesh":27},{"name":"东侧阅览长廊","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=65a0ea4a3fa79625dc3fe74e","p":[54.99652839330401,26.97,155.46388950700205],"yaw":-1.4267589456376093,"pitch":0.17964628894906645,"time":16,"exp":1.22,"fov":83,"desc":"沿阶梯书墙与高窗之间走向采光端。","room":"East reading gallery","origin":[54.615017,25.41,151.808746,0.104],"limit":[5.54,4.405],"blocked":[[4.677,0.0,1.198,4.635],[-4.63,-2.86,0.595,1.275],[-4.63,0.0,0.595,1.275],[-4.63,2.86,0.595,1.275]],"layer":16,"detail":"预览图","id":56,"cover":"s56.jpg","faces":["s56-0.jpg","s56-1.jpg","s56-2.jpg","s56-3.jpg","s56-4.jpg","s56-5.jpg"],"mesh":28},{"name":"静音自习区","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=65a0ea4a3fa7962f5d3fe753","p":[91.92836339330401,17.33,131.50042750700206],"yaw":-1.6747963267948967,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"黑框隔断上是一条菱形白贴，桌旁有暖光落地灯。","room":"Silent study","origin":[91.546852,15.77,127.845284,0.104],"limit":[5.54,4.405],"blocked":[[-5.6,0.0,0.33,3.965],[-2.232,-1.78,0.045,2.785],[0.27,-0.86,1.405,0.756],[2.56,-1.93,0.29,0.29]],"layer":17,"detail":"主视图","id":57,"cover":"s57.jpg","faces":["s57-0.jpg","s57-1.jpg","s57-2.jpg","s57-3.jpg","s57-4.jpg","s57-5.jpg"],"mesh":29},{"name":"双人自习室","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=65a0ea4a3fa7962af13fe750","p":[92.966487393304,17.33,141.44640350700203],"yaw":-1.674796326794897,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"双座浅木桌与侧墙白板组合，旁边可见开架书籍。","room":"Study room","origin":[92.584976,15.77,137.79126,0.104],"limit":[5.54,4.405],"blocked":[[-5.6,0.0,0.33,3.965],[-2.232,-1.78,0.045,2.785],[0.27,-0.86,1.405,0.756],[2.56,-1.93,0.29,0.29]],"layer":18,"detail":"预览图","id":58,"cover":"s58.jpg","faces":["s58-0.jpg","s58-1.jpg","s58-2.jpg","s58-3.jpg","s58-4.jpg","s58-5.jpg"],"mesh":30},{"name":"小组讨论室","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=65f29fe8fd11cbdd0d318188","p":[94.00461939330401,17.33,151.39237150700203],"yaw":-1.674796326794897,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"白色圆桌四面各有一张座椅，沿墙布置书写板。","room":"Group discussion","origin":[93.623108,15.77,147.737228,0.104],"limit":[5.54,4.405],"blocked":[[0.0,-0.62,1.493,1.493],[-4.762,-3.597,0.375,0.375]],"layer":19,"detail":"预览图","id":59,"cover":"s59.jpg","faces":["s59-0.jpg","s59-1.jpg","s59-2.jpg","s59-3.jpg","s59-4.jpg","s59-5.jpg"],"mesh":31},{"name":"学生发展空间","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=65a776ec7075a5611e63ee07","p":[95.04274339330401,17.33,161.33834050700204],"yaw":-1.674796326794897,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"浅色共享桌中央嵌有电源槽，两侧是蓝色座椅。","room":"Student Success","origin":[94.661232,15.77,157.683197,0.104],"limit":[5.54,4.405],"blocked":[[0.0,-0.62,1.627,1.197],[-4.762,-3.597,0.375,0.375]],"layer":20,"detail":"预览图","id":60,"cover":"s60.jpg","faces":["s60-0.jpg","s60-1.jpg","s60-2.jpg","s60-3.jpg","s60-4.jpg","s60-5.jpg"],"mesh":32},{"name":"陈嘉庚研习室","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=65a0ea4a3fa7962dc93fe754","p":[91.92836339330401,22.120001,131.50042750700206],"yaw":-1.6747963267948967,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"桌椅面向大屏，侧墙可供讨论记录。","room":"Tan Kah Kee study","origin":[91.546852,20.560001,127.845284,0.104],"limit":[5.54,4.405],"blocked":[[0.0,-0.62,1.627,1.197],[-4.762,-3.597,0.375,0.375]],"layer":21,"detail":"预览图","id":61,"cover":"s61.jpg","faces":["s61-0.jpg","s61-1.jpg","s61-2.jpg","s61-3.jpg","s61-4.jpg","s61-5.jpg"],"mesh":33},{"name":"A3 公共休息区","cat":"校园服务","ref":"https://vt.xmu.edu.my/?scene=66d032f3c09b36d6dafe435b","p":[52.92027639330401,7.49,135.57195250700204],"yaw":-1.674796326794896,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"浅蓝圆形吊顶嵌进木格栅，米白圆柱旁是折叠隔栏和储物柜。","room":"A3 public lounge","origin":[52.538765,5.93,131.916809,0.104],"limit":[5.54,4.405],"blocked":[[3.727,-1.384,0.38,0.38],[3.42,-4.232,2.23,0.198],[2.88,1.206,1.32,1.275],[-3.727,-1.384,0.38,0.38],[-3.42,-4.232,2.23,0.198],[-2.88,1.206,1.32,1.275],[-5.65,0.0,0.255,3.895]],"layer":22,"detail":"主视图","id":62,"cover":"s62.jpg","faces":["s62-0.jpg","s62-1.jpg","s62-2.jpg","s62-3.jpg","s62-4.jpg","s62-5.jpg"],"mesh":34},{"name":"A3-824 会议室","cat":"校园服务","ref":"https://vt.xmu.edu.my/?scene=66cff7b188c80b8fb2cac1b8","p":[95.6415754153544,36.119999,130.85646983812896],"yaw":-2.3561581228528197,"pitch":-0.08608843976786947,"time":16,"exp":1.22,"fov":83,"desc":"圆头会议桌两边逐席配有鹅颈话筒和高背椅。","room":"A3-824 boardroom","origin":[91.546852,34.529999,127.845284,0.104],"limit":[5.54,4.405],"blocked":[[0.0,0.0,2.302,2.569],[0.0,0.0,1.484,3.599]],"layer":23,"detail":"预览图","id":63,"cover":"s63.jpg","faces":["s63-0.jpg","s63-1.jpg","s63-2.jpg","s63-3.jpg","s63-4.jpg","s63-5.jpg"],"mesh":35},{"name":"A3-827 会议室","cat":"校园服务","ref":"https://vt.xmu.edu.my/?scene=66cff7b1c09b366ad5fe3efb","p":[92.966487393304,36.089999,141.44640350700203],"yaw":-1.674796326794897,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"从 U 形会议桌中间望向投屏，抬头看四周灯槽。","room":"A3-827 boardroom","origin":[92.584976,34.529999,137.79126,0.104],"limit":[5.54,4.405],"blocked":[[-2.55,0.0,0.794,2.588],[2.55,0.0,0.794,2.588],[0.0,-2.054,1.839,0.481]],"layer":24,"detail":"预览图","id":64,"cover":"s64.jpg","faces":["s64-0.jpg","s64-1.jpg","s64-2.jpg","s64-3.jpg","s64-4.jpg","s64-5.jpg"],"mesh":36},{"name":"A3 教职工休息区","cat":"校园服务","ref":"https://vt.xmu.edu.my/?scene=66cff7b1c09b36ff2dfe3efa","p":[94.00461939330401,36.089999,151.39237150700203],"yaw":-1.674796326794897,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"青绿色扶手椅围着圆桌，尽头是整排吊柜和双开门冰箱。","room":"Staff lounge","origin":[93.623108,34.529999,147.737228,0.104],"limit":[5.54,4.405],"blocked":[[-0.956,-4.299,3.921,0.463],[3.926,-2.942,0.35,0.35],[-2.69,-1.271,1.32,1.275],[-2.69,2.061,1.32,1.275],[2.69,-1.271,1.32,1.275],[2.69,2.061,1.32,1.275]],"layer":25,"detail":"预览图","id":65,"cover":"s65.jpg","faces":["s65-0.jpg","s65-1.jpg","s65-2.jpg","s65-3.jpg","s65-4.jpg","s65-5.jpg"],"mesh":37},{"name":"A3 贵宾室","cat":"校园服务","ref":"https://vt.xmu.edu.my/?scene=66cda387d05a05b45ede267f","p":[95.04274339330401,36.089999,161.33834050700204],"yaw":-1.674796326794897,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"驼色扶手椅和深色边几交错摆放，窗帘垂至地面。","room":"A3 VIP suite","origin":[94.661232,34.529999,157.683197,0.104],"limit":[5.54,4.405],"blocked":[[2.281,-2.341,0.439,0.435],[2.281,-1.448,0.266,0.269],[2.281,-0.531,0.439,0.435],[2.281,0.362,0.266,0.269],[2.281,1.279,0.439,0.435],[-2.281,-2.341,0.439,0.435],[-2.281,-1.448,0.266,0.269],[-2.281,-0.531,0.439,0.435],[-2.281,0.362,0.266,0.269],[-2.281,1.279,0.439,0.435],[-3.873,-3.38,0.355,0.355],[3.873,-3.38,0.355,0.355]],"layer":26,"detail":"预览图","id":66,"cover":"s66.jpg","faces":["s66-0.jpg","s66-1.jpg","s66-2.jpg","s66-3.jpg","s66-4.jpg","s66-5.jpg"],"mesh":38},{"name":"B1 心理咨询室","cat":"校园服务","ref":"https://vt.xmu.edu.my/?scene=66cda387a611a9b520eedb8d","p":[342.0,10.97,48.225],"yaw":-1.5707963267948966,"pitch":-0.04007476398448361,"time":16,"exp":1.22,"fov":83,"desc":"绿色折帘前是带抱枕的座椅、矮桌和蓝色地毯。","room":"B1 counselling","origin":[342.0,9.41,44.5,0.0],"limit":[5.5,4.455],"blocked":[[2.281,-2.341,0.439,0.435],[2.281,-1.448,0.266,0.269],[2.281,-0.531,0.439,0.435],[2.281,0.362,0.266,0.269],[2.281,1.279,0.439,0.435],[-2.281,-2.341,0.439,0.435],[-2.281,-1.448,0.266,0.269],[-2.281,-0.531,0.439,0.435],[-2.281,0.362,0.266,0.269],[-2.281,1.279,0.439,0.435],[-5.662,-1.84,0.221,2.0],[-4.25,2.566,1.021,0.693],[0.0,-1.492,0.627,0.627],[0.0,0.55,0.627,0.627],[-3.873,-3.38,0.355,0.355],[3.873,-3.38,0.355,0.355]],"layer":27,"detail":"预览图","id":67,"cover":"s67.jpg","faces":["s67-0.jpg","s67-1.jpg","s67-2.jpg","s67-3.jpg","s67-4.jpg","s67-5.jpg"],"mesh":39},{"name":"数字资源区","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=659cf1927075a56f5c63b8e7","p":[53.95840039330401,7.49,145.51792150700203],"yaw":-1.674796326794896,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"木格栅下的公共检索电脑与两侧工作台。","room":"Digital resources","origin":[53.576889,5.93,141.862778,0.104],"limit":[5.54,4.405],"blocked":[[-2.757,-2.008,1.865,0.7],[-2.757,0.222,1.865,0.7],[-2.757,2.452,1.865,0.7],[2.757,-2.008,1.865,0.7],[2.757,0.222,1.865,0.7],[2.757,2.452,1.865,0.7]],"layer":28,"detail":"预览图","id":68,"cover":"s68.jpg","faces":["s68-0.jpg","s68-1.jpg","s68-2.jpg","s68-3.jpg","s68-4.jpg","s68-5.jpg"],"mesh":40},{"name":"文印服务区","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=659cf1923fa79652983fd1b0","p":[54.99652839330401,7.49,155.46388950700205],"yaw":-1.674796326794896,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"五台带抽屉、触控面板和送纸盘的复印机，身后有整理台。","room":"Print services","origin":[54.615017,5.93,151.808746,0.104],"limit":[5.54,4.405],"blocked":[[-3.498,-1.948,0.697,0.475],[-1.749,-1.948,0.697,0.475],[0.0,-1.948,0.697,0.475],[1.749,-1.948,0.697,0.475],[3.498,-1.948,0.697,0.475],[-3.075,2.13,2.0,0.52],[3.075,2.13,2.0,0.52]],"layer":29,"detail":"预览图","id":69,"cover":"s69.jpg","faces":["s69-0.jpg","s69-1.jpg","s69-2.jpg","s69-3.jpg","s69-4.jpg","s69-5.jpg"],"mesh":41},{"name":"图书馆培训室","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=659b9aef7075a5ac2663af2f","p":[56.03465639330401,7.49,165.40985850700204],"yaw":-1.674796326794896,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"长桌上的电脑面向白板，左侧是整排采光窗。","room":"Library instruction","origin":[55.653145,5.93,161.754715,0.104],"limit":[5.54,4.405],"blocked":[[-2.757,-2.008,1.865,0.7],[-2.757,0.222,1.865,0.7],[-2.757,2.452,1.865,0.7],[2.757,-2.008,1.865,0.7],[2.757,0.222,1.865,0.7],[2.757,2.452,1.865,0.7]],"layer":30,"detail":"预览图","id":70,"cover":"s70.jpg","faces":["s70-0.jpg","s70-1.jpg","s70-2.jpg","s70-3.jpg","s70-4.jpg","s70-5.jpg"],"mesh":42},{"name":"轻食休息角","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=659cf1923fa79618d73fd1ae","p":[91.92836339330401,12.510001,131.50042750700206],"yaw":-1.6747963267948967,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"茶水台、浅木吊柜与深色围坐区。","room":"Food and beverage","origin":[91.546852,10.950001,127.845284,0.104],"limit":[5.54,4.405],"blocked":[[-0.956,-4.299,3.921,0.463],[-2.69,-1.671,1.32,1.275],[-2.69,1.914,1.32,1.275],[2.69,-1.671,1.32,1.275],[2.69,1.914,1.32,1.275]],"layer":31,"detail":"预览图","id":71,"cover":"s71.jpg","faces":["s71-0.jpg","s71-1.jpg","s71-2.jpg","s71-3.jpg","s71-4.jpg","s71-5.jpg"],"mesh":43},{"name":"A3-103 信息服务","cat":"校园服务","ref":"https://vt.xmu.edu.my/?scene=661e5945c4583b1258d3d0f1","p":[92.966487393304,12.510001,141.44640350700203],"yaw":-1.674796326794897,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"绿色隔屏分隔电脑工位，沿中间通道可到前台。","room":"IT helpdesk","origin":[92.584976,10.950001,137.79126,0.104],"limit":[5.54,4.405],"blocked":[[-2.757,-2.008,1.865,0.7],[-2.757,0.222,1.865,0.7],[-2.757,2.452,1.865,0.7],[2.757,-2.008,1.865,0.7],[2.757,0.222,1.865,0.7],[2.757,2.452,1.865,0.7]],"layer":32,"detail":"预览图","id":72,"cover":"s72.jpg","faces":["s72-0.jpg","s72-1.jpg","s72-2.jpg","s72-3.jpg","s72-4.jpg","s72-5.jpg"],"mesh":44},{"name":"图书馆展陈区","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=659cf1923fa79655993fd1b1","p":[94.00461939330401,12.510001,151.39237150700203],"yaw":-1.674796326794897,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"六座带灯展台，模型为自行设计的示意展品。","room":"Exhibition cases","origin":[93.623108,10.950001,147.737228,0.104],"limit":[5.54,4.405],"blocked":[[-2.765,-2.816,1.832,0.481],[2.765,-2.816,1.832,0.481],[-2.765,-0.12,1.832,0.481],[2.765,-0.12,1.832,0.481],[-2.765,2.576,1.832,0.481],[2.765,2.576,1.832,0.481]],"layer":33,"detail":"预览图","id":73,"cover":"s73.jpg","faces":["s73-0.jpg","s73-1.jpg","s73-2.jpg","s73-3.jpg","s73-4.jpg","s73-5.jpg"],"mesh":45},{"name":"创新共享空间","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=659b6f693fa79620f13fc825","p":[95.04274339330401,12.510001,161.33834050700204],"yaw":-1.674796326794897,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"起伏的浅木吊顶覆盖两侧圆桌与彩色座椅。","room":"Innovation commons","origin":[94.661232,10.950001,157.683197,0.104],"limit":[5.54,4.405],"blocked":[[-2.69,-1.671,1.32,1.275],[-2.69,1.914,1.32,1.275],[2.69,-1.671,1.32,1.275],[2.69,1.914,1.32,1.275]],"layer":34,"detail":"预览图","id":74,"cover":"s74.jpg","faces":["s74-0.jpg","s74-1.jpg","s74-2.jpg","s74-3.jpg","s74-4.jpg","s74-5.jpg"],"mesh":46},{"name":"西侧窗廊","cat":"图书馆","ref":"https://vt.xmu.edu.my/?scene=65a7545f7075a5621763ed66","p":[92.966487393304,22.120001,141.44640350700203],"yaw":-1.674796326794897,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"靠窗休息凳与书墙相对，尽头有大面采光窗。","room":"Reading promenade","origin":[92.584976,20.560001,137.79126,0.104],"limit":[5.54,4.405],"blocked":[[-4.431,-2.937,0.648,1.345],[-4.431,0.0,0.648,1.345],[-4.431,2.937,0.648,1.345],[5.69,0.0,0.226,4.41]],"layer":35,"detail":"预览图","id":75,"cover":"s75.jpg","faces":["s75-0.jpg","s75-1.jpg","s75-2.jpg","s75-3.jpg","s75-4.jpg","s75-5.jpg"],"mesh":47},{"name":"机器人实验室","cat":"教学","ref":"https://vt.xmu.edu.my/?scene=658a403d19fd9717a03c4396","p":[94.00461939330401,22.120001,151.39237150700203],"yaw":-1.674796326794897,"pitch":-0.04039838039969734,"time":16,"exp":1.22,"fov":83,"desc":"保留全景中可见的空地、两面窗墙和壁挂屏幕。","room":"Robot lab","origin":[93.623108,20.560001,147.737228,0.104],"limit":[5.54,4.405],"blocked":[],"layer":36,"detail":"预览图","id":76,"cover":"s76.jpg","faces":["s76-0.jpg","s76-1.jpg","s76-2.jpg","s76-3.jpg","s76-4.jpg","s76-5.jpg"],"mesh":48},{"name":"B1 活动长廊","cat":"运动","ref":"https://vt.xmu.edu.my/?scene=65ea79ffc9e61dfd274aded9","p":[315.1,5.42,50.121999],"yaw":-1.1986536877452227,"pitch":-0.035138376090160836,"time":16,"exp":1.22,"fov":83,"desc":"白柱间停着蓝色接驳车，左侧有成排长凳和折叠桌。","room":"B1 activity concourse","origin":[315.0,3.71,44.411999,0.0],"limit":[10.19,6.59],"blocked":[[6.338,-5.52,0.441,0.441],[6.338,0.0,0.441,0.441],[6.338,5.52,0.441,0.441],[-6.338,-5.52,0.441,0.441],[-6.338,0.0,0.441,0.441],[-6.338,5.52,0.441,0.441],[-3.41,-5.354,1.985,0.914],[-3.41,-2.677,1.985,0.914],[-3.41,0.0,1.985,0.914],[-3.41,2.677,1.985,0.914],[-3.41,5.354,1.985,0.914],[2.261,-3.043,0.895,2.625],[2.261,3.027,0.895,2.625],[4.794,-3.043,0.895,2.625],[4.794,3.027,0.895,2.625],[8.355,-3.043,0.895,2.625],[8.355,3.027,0.895,2.625]],"layer":37,"detail":"主视图","id":77,"cover":"s77.jpg","faces":["s77-0.jpg","s77-1.jpg","s77-2.jpg","s77-3.jpg","s77-4.jpg","s77-5.jpg"],"mesh":49},{"name":"B1 开放自习区","cat":"校园服务","ref":"https://vt.xmu.edu.my/?scene=65ea79ff255cc55b28b06cbf","p":[337.0,5.27,50.271999],"yaw":-1.5707963267948966,"pitch":-0.029859700769300654,"time":16,"exp":1.22,"fov":83,"desc":"木地板上成排野餐桌，侧面是白扶手楼梯和砖柱。","room":"B1 open study","origin":[337.0,3.71,44.411999,0.0],"limit":[8.64,6.59],"blocked":[[6.338,-5.52,0.441,0.441],[6.338,0.0,0.441,0.441],[6.338,5.52,0.441,0.441],[-6.338,-5.52,0.441,0.441],[-6.338,0.0,0.441,0.441],[-6.338,5.52,0.441,0.441],[3.41,-5.354,1.985,0.914],[-3.41,-5.354,1.985,0.914],[3.41,-2.677,1.985,0.914],[-3.41,-2.677,1.985,0.914],[3.41,0.0,1.985,0.914],[-3.41,0.0,1.985,0.914],[3.41,2.677,1.985,0.914],[-3.41,2.677,1.985,0.914],[3.41,5.354,1.985,0.914],[-3.41,5.354,1.985,0.914],[7.719,0.277,0.74,2.07],[7.638,-4.241,0.421,0.421],[7.638,4.318,0.421,0.421]],"layer":38,"detail":"预览图","id":78,"cover":"s78.jpg","faces":["s78-0.jpg","s78-1.jpg","s78-2.jpg","s78-3.jpg","s78-4.jpg","s78-5.jpg"],"mesh":50},{"name":"B1 便利店","cat":"校园服务","ref":"https://vt.xmu.edu.my/?scene=66c46a3a8dd712315d79361d","p":[314.35,5.27,61.440001],"yaw":-1.6656633089152058,"pitch":0.0,"time":16,"exp":1.22,"fov":83,"desc":"沿黄色地标看白色端架和圆柱，回头是收银台与黑框玻璃。独立室内场景，未连接楼外。","room":"B1 mini mart","origin":[316.0,3.71,59.720001,0.0],"limit":[6.64,6.14],"blocked":[[-4.02,6.36,0.29,0.14],[-0.01,6.13,0.37,0.37],[5.27,6.13,0.37,0.37],[-1.52,5.43,1.015,1.07],[-0.57,4.101,0.845,0.385],[1.25,5.33,0.83,1.17],[4.4,5.63,2.305,0.87],[-6.01,4.08,0.99,2.42],[-6.68,-2.199,0.322,3.746],[-0.68,-6.154,5.88,0.347],[-3.644,-3.231,0.481,2.275],[-4.561,-0.964,1.008,0.276],[-3.019,-1.668,0.268,0.66],[-3.623,-0.389,0.502,0.282],[-1.064,-3.12,0.475,2.13],[-1.064,-0.781,0.549,0.275],[1.19,-2.33,0.424,0.424],[1.2,-4.163,0.489,1.375],[1.303,-0.417,0.479,1.515],[0.6,0.396,0.306,0.666],[3.263,-1.994,1.556,3.714],[6.527,0.734,0.606,1.847],[5.86,-3.722,1.153,2.79]],"layer":39,"detail":"预览图","id":79,"cover":"s79.jpg","faces":["s79-0.jpg","s79-1.jpg","s79-2.jpg","s79-3.jpg","s79-4.jpg","s79-5.jpg"],"mesh":51},{"name":"LY3 KK 超市","cat":"校园服务","ref":"https://vt.xmu.edu.my/?scene=66cc4496a611a9393aeec8a5","p":[40.11738643405141,9.850000000000001,-75.97385742340036],"yaw":-1.6227963267948966,"pitch":-0.03367998172775783,"time":16,"exp":1.22,"fov":83,"desc":"KK 门面依据近期实拍。校方旧全景为无人超市，内部货架沿用旧场景，仅供示意。","room":"LY3 self-service shop","origin":[39.873616327779395,8.24,-80.65751797208321,0.052],"limit":[6.14,5.64],"blocked":[[0.0,-5.461,5.466,0.547],[-4.098,-0.224,0.426,2.833],[-1.634,-0.224,0.426,2.833],[1.634,-0.224,0.426,2.833],[4.098,-0.224,0.426,2.833],[-3.732,4.286,1.484,0.438],[3.732,4.286,1.484,0.438]],"layer":40,"detail":"主视图","id":80,"cover":"s80.jpg","faces":["s80-0.jpg","s80-1.jpg","s80-2.jpg","s80-3.jpg","s80-4.jpg","s80-5.jpg"],"mesh":52},{"name":"B1 茶饮餐区","cat":"食堂","ref":"https://vt.xmu.edu.my/?scene=66c469258dd71268737935fb","p":[331.62,5.32,64.982],"yaw":-1.5707963267948966,"pitch":-0.03041904641886761,"time":16,"exp":1.22,"fov":83,"desc":"橙色长凳与白色餐桌朝向皇茶招牌，走过门前台阶可到球场边。","room":"B1 tea court","origin":[331.62,3.71,59.622002,0.0],"limit":[9.64,6.436],"blocked":[[4.688,-3.11,0.4,0.4],[4.688,3.149,0.4,0.4],[-4.688,-3.11,0.4,0.4],[-4.688,3.149,0.4,0.4],[-2.623,-3.31,1.483,0.947],[-2.623,0.0,1.483,0.947],[-2.623,3.31,1.483,0.947],[-6.824,-3.31,1.483,0.947],[-6.824,0.0,1.483,0.947],[-6.824,3.31,1.483,0.947],[2.623,-3.31,1.483,0.947],[2.623,0.0,1.483,0.947],[2.623,3.31,1.483,0.947],[6.824,-3.31,1.483,0.947],[6.824,0.0,1.483,0.947],[6.824,3.31,1.483,0.947]],"layer":41,"detail":"主视图","id":81,"cover":"s81.jpg","faces":["s81-0.jpg","s81-1.jpg","s81-2.jpg","s81-3.jpg","s81-4.jpg","s81-5.jpg"],"mesh":53},{"name":"LY3 楼上餐区 1F","cat":"食堂","ref":"https://vt.xmu.edu.my/?scene=66c46925b0178b627b5cd4b6","p":[40.013953062733435,14.0,-77.96116754960055],"yaw":-1.622796326794896,"pitch":-0.02801957083852018,"time":16,"exp":1.22,"fov":83,"desc":"沿临湖窗边过道到两侧梯口，按 E 可带路回 KK。","room":"LY3 upper dining","origin":[39.2,12.39,-93.6,0.052],"limit":[10.52,9.24],"blocked":[[0,1.4299999999999997,11.1,1.62],[-4.76,6.73,0.333,0.333],[-4.76,12.895,0.333,0.333],[-2.9360000000000004,5.9399999999999995,1.476,1.035],[-2.9360000000000004,9.25,1.476,1.091],[-2.9360000000000004,12.56,1.476,1.035],[-6.824,5.9399999999999995,1.476,1.091],[-6.824,9.25,1.476,1.091],[-6.824,12.56,1.476,1.091],[4.76,6.73,0.333,0.333],[4.76,12.895,0.333,0.333],[2.9360000000000004,5.9399999999999995,1.476,1.035],[2.9360000000000004,9.25,1.476,1.091],[2.9360000000000004,12.56,1.476,1.035],[6.824,5.9399999999999995,1.476,1.091]],"layer":42,"detail":"预览图","id":82,"cover":"s82.jpg","faces":["s82-0.jpg","s82-1.jpg","s82-2.jpg","s82-3.jpg","s82-4.jpg","s82-5.jpg"],"rise":{"foot":2.14,"run":3.32,"landing":1.32,"width":2.54,"axis":21.58,"steps":13,"bases":[8.24,12.39],"exit":10.55,"shopFace":19.96,"shopHalf":2.86},"mesh":54},{"name":"D6 底层餐厅","cat":"食堂","ref":"https://vt.xmu.edu.my/?scene=66c4648d8dd7123b4379356f","p":[264.0,6.16,-77.59],"yaw":-1.5707963267948966,"pitch":-0.02801957083852018,"time":16,"exp":1.22,"fov":83,"desc":"底层中间是实墙，玻璃门在两边。去楼上先出门，绕到柱廊旁的外梯。","room":"D6 ground dining","origin":[264.0,4.55,-84.0,0.0],"limit":[10.52,9.24],"blocked":[[0,-7.82,11.1,1.62],[-4.76,-2.52,0.333,0.333],[-4.76,3.645,0.333,0.333],[-2.623,-3.31,1.476,1.035],[-2.623,0,1.476,1.035],[-2.623,3.31,1.476,1.035],[-2.623,6.62,1.476,1.035],[-6.824,-3.31,1.476,1.035],[-6.824,0,1.476,1.035],[-6.824,3.31,1.476,1.035],[4.76,-2.52,0.333,0.333],[4.76,3.645,0.333,0.333],[2.623,-3.31,1.476,1.035],[2.623,0,1.476,1.035],[2.623,3.31,1.476,1.035],[2.623,6.62,1.476,1.035],[6.824,-3.31,1.476,1.035],[6.824,0,1.476,1.035],[6.824,3.31,1.476,1.035]],"layer":43,"detail":"预览图","id":83,"cover":"s83.jpg","faces":["s83-0.jpg","s83-1.jpg","s83-2.jpg","s83-3.jpg","s83-4.jpg","s83-5.jpg"],"rise":{"photo":{"back":-9.66,"outer":19.14,"lowerWidth":2.08,"upperWidth":2.38,"centers":[19.14,18.51,18.18,16.68],"lip":[[9.0,18.09],[10.8,17.46],[12.99,13.62]]},"foot":9.0,"turn":-3.65,"exit":9.0,"edge":13.66,"outer":18.62,"inner":15.33,"width":2.84,"shift":3.84,"oneDoor":-5.53,"twoDoor":7.91,"centerHalf":1.08,"glassFront":10.235,"hallEnd":11.06,"bayPost":4.76,"porchX":3.02,"porchZ":13.43,"bases":[4.36,9.06,13.57],"filmDoor":-5.18,"filmHalf":1.078,"steps":28,"flat":1.32,"reach":20.24,"back":-7.34,"porch":[10.235,5.35,14.32,7.666666666666667]},"mesh":55},{"name":"D6 二楼餐厅","cat":"食堂","ref":"https://vt.xmu.edu.my/?scene=66c4648d8dd712deea79356e","p":[264.0,15.18,-77.59],"yaw":-1.5707963267948966,"pitch":-0.02801957083852018,"time":16,"exp":1.22,"fov":83,"desc":"沿长桌中央过道出中门，也可由靠楼梯的侧门出入露台。门的开启状态和距离为模拟。","room":"D6 upper dining","origin":[264.0,13.57,-84.0,0.0],"limit":[10.52,9.24],"blocked":[[0,-7.82,11.1,1.62],[-4.76,-2.52,0.333,0.333],[-4.76,3.645,0.333,0.333],[-2.623,-3.31,1.476,1.035],[-2.623,0,1.476,1.035],[-2.623,3.31,1.476,1.035],[-2.623,6.62,1.476,1.035],[-6.824,-3.31,1.476,1.035],[-6.824,0,1.476,1.035],[-6.824,3.31,1.476,1.035],[-5.621,6.62,1.476,1.035],[4.76,-2.52,0.333,0.333],[4.76,3.645,0.333,0.333],[2.623,-3.31,1.476,1.035],[2.623,0,1.476,1.035],[2.623,3.31,1.476,1.035],[2.623,6.62,1.476,1.035],[6.824,-3.31,1.476,1.035],[6.824,0,1.476,1.035],[6.824,3.31,1.476,1.035],[5.621,6.62,1.476,1.035]],"layer":44,"detail":"预览图","id":84,"cover":"s84.jpg","faces":["s84-0.jpg","s84-1.jpg","s84-2.jpg","s84-3.jpg","s84-4.jpg","s84-5.jpg"],"mesh":56},{"name":"B1 乒乓球室","cat":"运动","ref":"https://vt.xmu.edu.my/?scene=65ea79ff255cc5ef26b06cbe","p":[315.0,10.97,50.286999],"yaw":-1.5707963267948966,"pitch":-0.029806316148819924,"time":16,"exp":1.22,"fov":83,"desc":"两张蓝色球台配白色边线、网架、支撑杆和滑轮。","room":"Table tennis","origin":[315.0,9.41,44.411999,0.0],"limit":[7.64,6.605],"blocked":[[-2.492,-0.521,0.904,1.415],[-5.425,0.0,0.043,4.481],[2.492,-0.521,0.904,1.415],[5.425,0.0,0.043,4.481]],"layer":45,"detail":"主视图","id":85,"cover":"s85.jpg","faces":["s85-0.jpg","s85-1.jpg","s85-2.jpg","s85-3.jpg","s85-4.jpg","s85-5.jpg"],"mesh":57},{"name":"B1 瑜伽室","cat":"运动","ref":"https://vt.xmu.edu.my/?scene=65ea79ff255cc5137cb06cbd","p":[315.0,11.0,64.060001],"yaw":-1.5707963267948966,"pitch":-0.04085316949817497,"time":16,"exp":1.22,"fov":83,"desc":"浅木地板、分格镜墙和绿色窗帘围合的练习区。","room":"Yoga studio","origin":[315.0,9.41,59.720001,0.0],"limit":[7.64,6.42],"blocked":[[0.0,5.614,4.22,0.257],[5.562,-3.592,0.37,0.37],[5.562,3.592,0.37,0.37],[-5.562,-3.592,0.37,0.37],[-5.562,3.592,0.37,0.37]],"layer":46,"detail":"预览图","id":86,"cover":"s86.jpg","faces":["s86-0.jpg","s86-1.jpg","s86-2.jpg","s86-3.jpg","s86-4.jpg","s86-5.jpg"],"mesh":58},{"name":"B1 室内羽毛球场","cat":"运动","ref":"https://vt.xmu.edu.my/?scene=65ea79ffc9e61d65ab4adedb","p":[383.5,5.43,61.1],"yaw":-1.6410917030868453,"pitch":0.04810317047918991,"time":16,"exp":1.22,"fov":83,"desc":"从端线走近网前，抬头看横跨球场的三角钢桁架。","room":"Indoor badminton","origin":[382.0,3.71,52.0,0.0],"limit":[13.14,14.14],"blocked":[[-8.01,-1.33,3.28,0.19],[0.0,-1.33,3.28,0.19],[8.01,-1.33,3.28,0.19]],"layer":47,"detail":"预览图","id":87,"cover":"s87.jpg","faces":["s87-0.jpg","s87-1.jpg","s87-2.jpg","s87-3.jpg","s87-4.jpg","s87-5.jpg"],"mesh":59},{"name":"B1 力量训练区","cat":"运动","ref":"https://vt.xmu.edu.my/?scene=65e1982a94b6425cda15fb87","p":[314.0,17.92,70.61],"yaw":0.2813347512954611,"pitch":-0.03648985306068551,"time":23.7,"exp":1.13,"fov":90,"desc":"从场地内部看运动设施及周边建筑。","id":88,"cover":"s88.jpg","faces":["s88-0.jpg","s88-1.jpg","s88-2.jpg","s88-3.jpg","s88-4.jpg","s88-5.jpg"]},{"name":"B1 有氧训练区","cat":"运动","ref":"https://vt.xmu.edu.my/?scene=65e1982a7a73f2780a4dd3b7","p":[320.0,17.92,33.37],"yaw":-0.23270644470664298,"pitch":-0.03987373327862546,"time":23.7,"exp":1.13,"fov":90,"desc":"从场地内部看运动设施及周边建筑。","id":89,"cover":"s89.jpg","faces":["s89-0.jpg","s89-1.jpg","s89-2.jpg","s89-3.jpg","s89-4.jpg","s89-5.jpg"]},{"name":"足球场","cat":"运动","ref":"https://vt.xmu.edu.my/?scene=660ba1b61f4fec73595c15fc","p":[349.0,4.89,214.0],"yaw":-1.5208379310729538,"pitch":0.0251299758671404,"time":17,"exp":1.13,"fov":90,"desc":"从场地内部看运动设施及周边建筑。","id":90,"cover":"s90.jpg","faces":["s90-0.jpg","s90-1.jpg","s90-2.jpg","s90-3.jpg","s90-4.jpg","s90-5.jpg"]},{"name":"排球场","cat":"运动","ref":"https://vt.xmu.edu.my/?scene=660ba1b61f4fec091d5c15fd","p":[363.4,4.91,104.0],"yaw":-1.3734007669450132,"pitch":-0.031858089588672,"time":17,"exp":1.13,"fov":90,"desc":"从场地内部看运动设施及周边建筑。","id":91,"cover":"s91.jpg","faces":["s91-0.jpg","s91-1.jpg","s91-2.jpg","s91-3.jpg","s91-4.jpg","s91-5.jpg"]},{"name":"篮球场","cat":"运动","ref":"https://vt.xmu.edu.my/?scene=660ba1b61f4fec16275c15ff","p":[385.7,4.91,117.0],"yaw":-1.5143346626849608,"pitch":0.03471323137484259,"time":17,"exp":1.13,"fov":90,"desc":"从场地内部看运动设施及周边建筑。","id":92,"cover":"s92.jpg","faces":["s92-0.jpg","s92-1.jpg","s92-2.jpg","s92-3.jpg","s92-4.jpg","s92-5.jpg"]},{"name":"网球场","cat":"运动","ref":"https://vt.xmu.edu.my/?scene=660ba1b699c9566d2210402c","p":[330.3,4.91,116.0],"yaw":-1.4936768512499268,"pitch":-0.018578834084230195,"time":17,"exp":1.13,"fov":90,"desc":"从场地内部看运动设施及周边建筑。","id":93,"cover":"s93.jpg","faces":["s93-0.jpg","s93-1.jpg","s93-2.jpg","s93-3.jpg","s93-4.jpg","s93-5.jpg"]},{"name":"五人足球场","cat":"运动","ref":"https://vt.xmu.edu.my/?scene=660ba1b699c95679dd10402e","p":[308.3,4.91,116.0],"yaw":-1.4936768512499268,"pitch":0.009516795907725249,"time":17,"exp":1.13,"fov":90,"desc":"从场地内部看运动设施及周边建筑。","id":94,"cover":"s94.jpg","faces":["s94-0.jpg","s94-1.jpg","s94-2.jpg","s94-3.jpg","s94-4.jpg","s94-5.jpg"]}],archive="";
 const $=s=>document.getElementById(s), canvas=$('view'), menu=$('menu'), N=scenes.length, pi=Math.PI;
-const gl=campusBoot.lite?null:canvas.getContext('webgl2',{alpha:false,stencil:true,antialias:true,preserveDrawingBuffer:true,failIfMajorPerformanceCaveat:true}), ctx=gl?null:canvas.getContext('2d');
+const gl=campusBoot.lite?null:canvas.getContext('webgl2',{alpha:false,stencil:true,antialias:!campusBoot.phone,preserveDrawingBuffer:true,failIfMajorPerformanceCaveat:true}), ctx=gl?null:canvas.getContext('2d');
 const clip=(x,a,b)=>Math.max(a,Math.min(x,b)),sin=Math.sin,cos=Math.cos;
 const foodViews=[1,2,6,29,80,81,82,83,84];
 const foodWalk=i=>(foodViews.includes(i)||i===31)&&!!gl&&typeof DecompressionStream!=='undefined';
@@ -749,6 +800,7 @@ function loadImages(arr){
  }else{
   let c=document.createElement('canvas'),s=c.width=c.height=arr[0].width,b=c.getContext('2d',{willReadFrequently:true});
   pix=arr.map(im=>{b.drawImage(im,0,0);return new Uint32Array(b.getImageData(0,0,s,s).data.buffer)});
+  if(campusBoot.phone){images=arr.map(im=>({width:im.width,height:im.height}));for(const im of arr)im.width=im.height=0;c.width=c.height=0}
  }
 }
 function software(f,r,u){
@@ -792,7 +844,7 @@ function bindTravelButton(b){
 let walkLoad;
 // Keep compressed parts in blob storage instead of reserving another
 // contiguous 61 MB in the JS heap during upload to the decoder worker.
-const bootFiles={"scene0.dat":[1048576,"94e09a95f8930299f1dbc8dff9fbcf6b954bfd8b959e62324ecb6e9226cb7890"],"scene1.dat":[1048576,"f1a8b8e78d86626e80f12af6a70d4398ad6b5aa71e97d1461c15aa5bc098ad29"],"scene10.dat":[1048576,"699b5670f05c2ae99087be1d10049ccbc87ddd7c7525f2743eab60ddac4295cf"],"scene11.dat":[1048576,"e279c382afc780ed31f5ad9e940da28daf251cb54329b1699a8249f5118c4b71"],"scene12.dat":[1048576,"bff0ae75803490886a141769bb86ec7c27d05acab181584d08ae0755bfb5f564"],"scene13.dat":[1048576,"f4ecd180f8cbbc4e5e10c75d8284aef1bc0627ebc15a74eaf84bfd73be2e9cce"],"scene14.dat":[1048576,"03a81a91809dd83c8786ddd38415ca79c4a63b35daf52a67d2d7cdf4d72cd481"],"scene15.dat":[1048576,"d5d8fd12a5bf978da2907f4d65e8d5f45a734a4d56494b942f8d9a2c65fa32b9"],"scene16.dat":[1048576,"9834ec7a285ed2c691f34fb1d2d863a712b57ffa37a09439b858189908a15bc3"],"scene17.dat":[1048576,"a9d29087823224a8416d4000a32a2a45b669b30ff5b4a9994f8fefcafb8c898a"],"scene18.dat":[1048576,"167276568bf4835b4f166a5f71974548f78fdf0ee86b40dbf7c05615d4187b70"],"scene19.dat":[1048576,"9a6f4e8ede32b9bb3af9e66853c9ceed3c44b0acb97d0a5ee8df089e86b7829d"],"scene2.dat":[1048576,"8649b84cb0c819e1825e7fe72f919de8eb1ff3ae49281e81b220e800e52b7add"],"scene20.dat":[1048576,"cd3011a0a7540860819bd821d197fa2628cb5abce9f2f1473ba8c8786bd27153"],"scene21.dat":[1048576,"af617b15f4e6cecf1a400b703d2f675ce63587e64973fe78aeecc873326c5dd1"],"scene22.dat":[1048576,"4e8c597430b9b096a1f8e1081cdc9e41d1364f37794aad3a5b43e9002b7ab7e8"],"scene23.dat":[1048576,"1db2bfd81269b3750e0d8d570c7fb52a8256d604c665859c618fb47512228b14"],"scene24.dat":[1048576,"05ad4708ecec554942bb026588a2851c44fe892c09e8e646b387c29463a31cf1"],"scene25.dat":[1048576,"30b37b3fd13453896af0b0f2939dd45645371501145d43919f56db8f4bc234be"],"scene26.dat":[1048576,"45a257ec1ae8d8597a7797dd1b894dab0fe40f0b19c8665beeb82e1e246afb1d"],"scene27.dat":[1048576,"88b83d6e9af0339c9b1a08b0b1cedbad88307eb8a5198d80725d40726ee93951"],"scene28.dat":[1048576,"c1f1327b3a9bc872f0e535d77efd9541fbd88aafff54709e0e3fbaf60a28c5f1"],"scene29.dat":[1048576,"3036a6d47aafa1f2daef0368012fdb55864700812541e254b3985835b6e6043d"],"scene3.dat":[1048576,"2b260ec8067ac7323a2c7a65649641eeaa4b5df48fd9876158d239014db5c310"],"scene30.dat":[1048576,"580331060c6022852794f3527ed5befb534f3d51acd38dbf494a3d3464ad1be9"],"scene31.dat":[1048576,"ebcd39fd7925b04db564ad76f2bea3b21b56fa2f8a6587a3481b6482eb7be37d"],"scene32.dat":[1048576,"a7ce443b3e584b7dd4e64e35f28b149f2e22a509305753bdf37fa0cdfa2fe441"],"scene33.dat":[1048576,"6c5648c95179ce34e44f3ea50a9d54d71e263a38bf8f804eccd81dbb5304a8bf"],"scene34.dat":[1048576,"cf94f5f740c87a27814707895d8ee5bd9f9c947c9bf96b46ca9d74c20ffdbd67"],"scene35.dat":[1048576,"d8ba894f0624d3f2f2713da776b869e54aead41dbbb7ef7852343e14de706940"],"scene36.dat":[1048576,"50e0c0c61096d45d16f0180b916be56fc647147232c47e2f8269ccec2a1b37e8"],"scene37.dat":[1048576,"7caa99ba7582cc63cbb3083a3102a374aae98490ee1907961e0a2f1564968cd3"],"scene38.dat":[1048576,"2288f0866d3ffbfc6e3fa6d8ff020b7d9f42e0bfb10b8446f0ac06d684ceb8b9"],"scene39.dat":[1048576,"3e715126abfdcc50fa02e9fb72f1ddf4f37319593deb1e792850e9779c8ad83a"],"scene4.dat":[1048576,"3b911b3034ea6c3a763cd70c9386be7ae69f99cd997dd11fc00f81d4a30fa6c0"],"scene40.dat":[1048576,"ec0a42e9944d64bc5018f3146c6c32bfdc994761ea3bc4c980f2ffeffaa5591e"],"scene41.dat":[1048576,"940be57aa5838190433a00f63ddc9f6e9429375bb84e961616a742614c9ca128"],"scene42.dat":[1048576,"7fe3165a788323506c5b630be9cf474f36e6f8319f6cb3efeac6ee7fa4cd197b"],"scene43.dat":[1048576,"75acba571268f40fb719a2fbe26d9219804311248a97606c9e3ce2f3870c80a1"],"scene44.dat":[1048576,"fed0fd0f5081bf645335b927abe0aa8e5a94b6006cc29e9144b68fad2b8bc899"],"scene45.dat":[1048576,"8d9953a2bdf36d6aa2c2fbc20f0ea896ee0837c062d921025ac37b9623f0c738"],"scene46.dat":[1048576,"4b742d9b4ce6b67abe415adee022d6e3837e06dbf5c43105494f8f99c53917ad"],"scene47.dat":[1048576,"01d53bc1be27472f9581bbeca1bed0d623ee5cd82c02f266cbc4720e57f25a13"],"scene48.dat":[1048576,"52107753148d34da34490c2c7425650981c49029c20b202b84e33eaee8a867ae"],"scene49.dat":[1048576,"af6a073f1789d84d28cb6bba4b921877d36ec48b9fe199e339d6abe5124bab5a"],"scene5.dat":[1048576,"75af433790b42342c0785795e2ffcabefc3a6b540cd1eec4b1b56d43e7a65dd5"],"scene50.dat":[1048576,"34d7122c66ec5d3f8f6cee7a45d394b97bdf883609539f508532319d64ba32a0"],"scene51.dat":[1048576,"97a4fed1d16daa7db00fad629fcbfde2258825c8c35ea1e282db351cc2012cbc"],"scene52.dat":[1048576,"ba655167472c57c470439ea90abca8c5836a578150caa6da6483007a65462dd4"],"scene53.dat":[1048576,"c85f881687520e548150ac37f84707d2667b689a378767b3d2761c2a1a836b1d"],"scene54.dat":[1048576,"51a180de0f3f0c24057c8dc33615859041675045c346c2d26db607640bb0fa9b"],"scene55.dat":[1048576,"9c7f3e2df55e7208464d3c8834b5f5aee905b3cf050c36f078b4df98d157d92f"],"scene56.dat":[1048576,"db0beb55bbd3474eedb3de618d09f950559a651dc49e517f7851e31a7f0c4acf"],"scene57.dat":[1048576,"2377b03d79a2b232c0c1802ec1e5adcce81f7817c8fabfd1180536d2ce88c526"],"scene58.dat":[366242,"fb2453a0496462bd7a1b6e6d36e0e12539ecf9018e78fe60a997572240b17a48"],"scene6.dat":[1048576,"69d0b845b762052a235285f0ddacf0e83b003001e5b371b236358ff9fc050628"],"scene7.dat":[1048576,"fffc7d545863aa2d8b02062352e27964321d7a4fe618aed9794d83ee83a4db32"],"scene8.dat":[1048576,"a18facb5b835aaafc6d73707c9255e572d09051dbb4ef5ebf415c93e6f78e09e"],"scene9.dat":[1048576,"566f807d2c45abda4ba6744e16594c206000ea32db5e41ce0f7ba380bd6293ed"],"sky0.dat":[1048576,"dbbfad399103ff98d6c9602ddbaad58cb78f09428ed525c647fdb927590d6ea4"],"sky1.dat":[1048576,"4ec90a094a2f6fae55cc588299274d7aaf5314c9607c27efeb30214cfb043ed9"],"sky2.dat":[1048576,"c516f7031ad55e43397f37bb2234e79d5c83df9c93bff37ec907896305d62de2"],"sky3.dat":[1048576,"f86d12862ab8250bd0f582f8c782f4d71d015634a9796733b8a7e2a4b875a012"],"sky4.dat":[1048576,"d6d3f6e2f1ff4169a995c22fcb28bc7273587c8cfe4590864d887c86d1dcc20a"],"sky5.dat":[1048576,"1b39e68d2d2c5c2da80c5a80038eea3a7ed8cde06132cb6ac6366517e063800a"],"sky6.dat":[1048576,"7f2502a1ac4fe35b6e620cd3ce4e53bf95132ce4cd1c6d096fdf2655c0525c8a"],"sky7.dat":[1048576,"b32c3b5b848b8e66d44be1f592a892173cdf551f57a0e5bf72c6950ed22f2c0b"],"sky8.dat":[1048576,"da20c19176a769b0e3e7dabb2daf51f7d7e6227ed85a6c30c0c604f4fa8483ca"],"sky9.dat":[848877,"ae8a97b42c9c951dda3da2585bead88c9ba24fa66fe7e399b3bba3cbab17beb6"],"t10.png":[2032451,"33bcf90b01831e87b6de4d2c5286d5ab71c1e6f7400046aab202b5beed5f0a31"],"t18.png":[48155,"1d81991fa8b683fb94a7ffb70c4fa61f19e14c7a5b40b8cbea8540203e6f0713"],"t7.png":[152099,"3f646f49b408ef01e885b6f3efd589853563536bad6c731b62cc0b34d4e89e79"],"t8.png":[192240,"3971dda9f2e43be1a539e78e62eb313dd0b0e76033a845e280967530282cd9af"],"walk-bounds-9c06b0b310cb.dat":[195312,"9c06b0b310cbf8d39d26b0fd3254af54af639e588a7c6dfebedb1a8b2c2ffcc0"],"walk-fauna-59e52651a530.dat":[581912,"59e52651a530aecf19d4abb0744f46a25fae6bbf2715e2e425dd9f6b3973520f"],"walk-ground-0220a5153d93.dat":[724438,"0220a5153d938b97156fa2ce6fafee456be9e364c55582a97f4501c5f1d9a7d0"],"walk-paving-70eab80a2534.dat":[39009,"70eab80a25348efadc8fe1aedcfee878e7c08cae4a9bb924945e812fb3af136e"],"walk-plan-d0612e06cdea.dat":[451824,"d0612e06cdea825da05553572a10a4cdcd415c85d7fb5d4b174c7e890b8455b6"],"walk-roots-0065f280f9f5.dat":[559405,"0065f280f9f5ed2a264f394bfc0489438e299a443daa42a95872f42b2c2dc19d"]}, bootSize=76446556;
+const bootFiles={"walk-mobile-391213544958.dat":[383682,"391213544958ebfa10d32bbd45ad4a7dc57abcac655d02054f24ba1ef4646f1d"],"scene0.dat":[1048576,"94e09a95f8930299f1dbc8dff9fbcf6b954bfd8b959e62324ecb6e9226cb7890"],"scene1.dat":[1048576,"f1a8b8e78d86626e80f12af6a70d4398ad6b5aa71e97d1461c15aa5bc098ad29"],"scene10.dat":[1048576,"699b5670f05c2ae99087be1d10049ccbc87ddd7c7525f2743eab60ddac4295cf"],"scene11.dat":[1048576,"e279c382afc780ed31f5ad9e940da28daf251cb54329b1699a8249f5118c4b71"],"scene12.dat":[1048576,"bff0ae75803490886a141769bb86ec7c27d05acab181584d08ae0755bfb5f564"],"scene13.dat":[1048576,"f4ecd180f8cbbc4e5e10c75d8284aef1bc0627ebc15a74eaf84bfd73be2e9cce"],"scene14.dat":[1048576,"03a81a91809dd83c8786ddd38415ca79c4a63b35daf52a67d2d7cdf4d72cd481"],"scene15.dat":[1048576,"d5d8fd12a5bf978da2907f4d65e8d5f45a734a4d56494b942f8d9a2c65fa32b9"],"scene16.dat":[1048576,"9834ec7a285ed2c691f34fb1d2d863a712b57ffa37a09439b858189908a15bc3"],"scene17.dat":[1048576,"a9d29087823224a8416d4000a32a2a45b669b30ff5b4a9994f8fefcafb8c898a"],"scene18.dat":[1048576,"167276568bf4835b4f166a5f71974548f78fdf0ee86b40dbf7c05615d4187b70"],"scene19.dat":[1048576,"9a6f4e8ede32b9bb3af9e66853c9ceed3c44b0acb97d0a5ee8df089e86b7829d"],"scene2.dat":[1048576,"8649b84cb0c819e1825e7fe72f919de8eb1ff3ae49281e81b220e800e52b7add"],"scene20.dat":[1048576,"cd3011a0a7540860819bd821d197fa2628cb5abce9f2f1473ba8c8786bd27153"],"scene21.dat":[1048576,"af617b15f4e6cecf1a400b703d2f675ce63587e64973fe78aeecc873326c5dd1"],"scene22.dat":[1048576,"4e8c597430b9b096a1f8e1081cdc9e41d1364f37794aad3a5b43e9002b7ab7e8"],"scene23.dat":[1048576,"1db2bfd81269b3750e0d8d570c7fb52a8256d604c665859c618fb47512228b14"],"scene24.dat":[1048576,"05ad4708ecec554942bb026588a2851c44fe892c09e8e646b387c29463a31cf1"],"scene25.dat":[1048576,"30b37b3fd13453896af0b0f2939dd45645371501145d43919f56db8f4bc234be"],"scene26.dat":[1048576,"45a257ec1ae8d8597a7797dd1b894dab0fe40f0b19c8665beeb82e1e246afb1d"],"scene27.dat":[1048576,"88b83d6e9af0339c9b1a08b0b1cedbad88307eb8a5198d80725d40726ee93951"],"scene28.dat":[1048576,"c1f1327b3a9bc872f0e535d77efd9541fbd88aafff54709e0e3fbaf60a28c5f1"],"scene29.dat":[1048576,"3036a6d47aafa1f2daef0368012fdb55864700812541e254b3985835b6e6043d"],"scene3.dat":[1048576,"2b260ec8067ac7323a2c7a65649641eeaa4b5df48fd9876158d239014db5c310"],"scene30.dat":[1048576,"580331060c6022852794f3527ed5befb534f3d51acd38dbf494a3d3464ad1be9"],"scene31.dat":[1048576,"ebcd39fd7925b04db564ad76f2bea3b21b56fa2f8a6587a3481b6482eb7be37d"],"scene32.dat":[1048576,"a7ce443b3e584b7dd4e64e35f28b149f2e22a509305753bdf37fa0cdfa2fe441"],"scene33.dat":[1048576,"6c5648c95179ce34e44f3ea50a9d54d71e263a38bf8f804eccd81dbb5304a8bf"],"scene34.dat":[1048576,"cf94f5f740c87a27814707895d8ee5bd9f9c947c9bf96b46ca9d74c20ffdbd67"],"scene35.dat":[1048576,"d8ba894f0624d3f2f2713da776b869e54aead41dbbb7ef7852343e14de706940"],"scene36.dat":[1048576,"50e0c0c61096d45d16f0180b916be56fc647147232c47e2f8269ccec2a1b37e8"],"scene37.dat":[1048576,"7caa99ba7582cc63cbb3083a3102a374aae98490ee1907961e0a2f1564968cd3"],"scene38.dat":[1048576,"2288f0866d3ffbfc6e3fa6d8ff020b7d9f42e0bfb10b8446f0ac06d684ceb8b9"],"scene39.dat":[1048576,"3e715126abfdcc50fa02e9fb72f1ddf4f37319593deb1e792850e9779c8ad83a"],"scene4.dat":[1048576,"3b911b3034ea6c3a763cd70c9386be7ae69f99cd997dd11fc00f81d4a30fa6c0"],"scene40.dat":[1048576,"ec0a42e9944d64bc5018f3146c6c32bfdc994761ea3bc4c980f2ffeffaa5591e"],"scene41.dat":[1048576,"940be57aa5838190433a00f63ddc9f6e9429375bb84e961616a742614c9ca128"],"scene42.dat":[1048576,"7fe3165a788323506c5b630be9cf474f36e6f8319f6cb3efeac6ee7fa4cd197b"],"scene43.dat":[1048576,"75acba571268f40fb719a2fbe26d9219804311248a97606c9e3ce2f3870c80a1"],"scene44.dat":[1048576,"fed0fd0f5081bf645335b927abe0aa8e5a94b6006cc29e9144b68fad2b8bc899"],"scene45.dat":[1048576,"8d9953a2bdf36d6aa2c2fbc20f0ea896ee0837c062d921025ac37b9623f0c738"],"scene46.dat":[1048576,"4b742d9b4ce6b67abe415adee022d6e3837e06dbf5c43105494f8f99c53917ad"],"scene47.dat":[1048576,"01d53bc1be27472f9581bbeca1bed0d623ee5cd82c02f266cbc4720e57f25a13"],"scene48.dat":[1048576,"52107753148d34da34490c2c7425650981c49029c20b202b84e33eaee8a867ae"],"scene49.dat":[1048576,"af6a073f1789d84d28cb6bba4b921877d36ec48b9fe199e339d6abe5124bab5a"],"scene5.dat":[1048576,"75af433790b42342c0785795e2ffcabefc3a6b540cd1eec4b1b56d43e7a65dd5"],"scene50.dat":[1048576,"34d7122c66ec5d3f8f6cee7a45d394b97bdf883609539f508532319d64ba32a0"],"scene51.dat":[1048576,"97a4fed1d16daa7db00fad629fcbfde2258825c8c35ea1e282db351cc2012cbc"],"scene52.dat":[1048576,"ba655167472c57c470439ea90abca8c5836a578150caa6da6483007a65462dd4"],"scene53.dat":[1048576,"c85f881687520e548150ac37f84707d2667b689a378767b3d2761c2a1a836b1d"],"scene54.dat":[1048576,"51a180de0f3f0c24057c8dc33615859041675045c346c2d26db607640bb0fa9b"],"scene55.dat":[1048576,"9c7f3e2df55e7208464d3c8834b5f5aee905b3cf050c36f078b4df98d157d92f"],"scene56.dat":[1048576,"db0beb55bbd3474eedb3de618d09f950559a651dc49e517f7851e31a7f0c4acf"],"scene57.dat":[1048576,"2377b03d79a2b232c0c1802ec1e5adcce81f7817c8fabfd1180536d2ce88c526"],"scene58.dat":[366242,"fb2453a0496462bd7a1b6e6d36e0e12539ecf9018e78fe60a997572240b17a48"],"scene6.dat":[1048576,"69d0b845b762052a235285f0ddacf0e83b003001e5b371b236358ff9fc050628"],"scene7.dat":[1048576,"fffc7d545863aa2d8b02062352e27964321d7a4fe618aed9794d83ee83a4db32"],"scene8.dat":[1048576,"a18facb5b835aaafc6d73707c9255e572d09051dbb4ef5ebf415c93e6f78e09e"],"scene9.dat":[1048576,"566f807d2c45abda4ba6744e16594c206000ea32db5e41ce0f7ba380bd6293ed"],"sky0.dat":[1048576,"dbbfad399103ff98d6c9602ddbaad58cb78f09428ed525c647fdb927590d6ea4"],"sky1.dat":[1048576,"4ec90a094a2f6fae55cc588299274d7aaf5314c9607c27efeb30214cfb043ed9"],"sky2.dat":[1048576,"c516f7031ad55e43397f37bb2234e79d5c83df9c93bff37ec907896305d62de2"],"sky3.dat":[1048576,"f86d12862ab8250bd0f582f8c782f4d71d015634a9796733b8a7e2a4b875a012"],"sky4.dat":[1048576,"d6d3f6e2f1ff4169a995c22fcb28bc7273587c8cfe4590864d887c86d1dcc20a"],"sky5.dat":[1048576,"1b39e68d2d2c5c2da80c5a80038eea3a7ed8cde06132cb6ac6366517e063800a"],"sky6.dat":[1048576,"7f2502a1ac4fe35b6e620cd3ce4e53bf95132ce4cd1c6d096fdf2655c0525c8a"],"sky7.dat":[1048576,"b32c3b5b848b8e66d44be1f592a892173cdf551f57a0e5bf72c6950ed22f2c0b"],"sky8.dat":[1048576,"da20c19176a769b0e3e7dabb2daf51f7d7e6227ed85a6c30c0c604f4fa8483ca"],"sky9.dat":[848877,"ae8a97b42c9c951dda3da2585bead88c9ba24fa66fe7e399b3bba3cbab17beb6"],"t10.png":[2032451,"33bcf90b01831e87b6de4d2c5286d5ab71c1e6f7400046aab202b5beed5f0a31"],"t18.png":[48155,"1d81991fa8b683fb94a7ffb70c4fa61f19e14c7a5b40b8cbea8540203e6f0713"],"t7.png":[152099,"3f646f49b408ef01e885b6f3efd589853563536bad6c731b62cc0b34d4e89e79"],"t8.png":[192240,"3971dda9f2e43be1a539e78e62eb313dd0b0e76033a845e280967530282cd9af"],"walk-bounds-9c06b0b310cb.dat":[195312,"9c06b0b310cbf8d39d26b0fd3254af54af639e588a7c6dfebedb1a8b2c2ffcc0"],"walk-fauna-59e52651a530.dat":[581912,"59e52651a530aecf19d4abb0744f46a25fae6bbf2715e2e425dd9f6b3973520f"],"walk-ground-0220a5153d93.dat":[724438,"0220a5153d938b97156fa2ce6fafee456be9e364c55582a97f4501c5f1d9a7d0"],"walk-paving-70eab80a2534.dat":[39009,"70eab80a25348efadc8fe1aedcfee878e7c08cae4a9bb924945e812fb3af136e"],"walk-plan-d0612e06cdea.dat":[451824,"d0612e06cdea825da05553572a10a4cdcd415c85d7fb5d4b174c7e890b8455b6"],"walk-roots-0065f280f9f5.dat":[559405,"0065f280f9f5ed2a264f394bfc0489438e299a443daa42a95872f42b2c2dc19d"]}, bootSize=76446556+(campusBoot.phone?383682:0);
 let bootDone=0,bootTime=0,bootMark=0,bootFailure=null;
 const bootPending=new Map(),bootFetches=new Set();
 function showNetwork(force){
@@ -1312,7 +1364,7 @@ function queue(){
  dirty=true;
  if(!steppingWorld)requestAnimationFrame(flushQueued);
 }
-function renderScale(mode,w,h){return Math.min(devicePixelRatio,gl?2:1,(mode===2?1792:gl?3072:1320)/Math.max(w,h))}
+function renderScale(mode,w,h){return Math.min(devicePixelRatio,gl?2:1,(campusBoot.phone?1024:mode===2?1792:gl?3072:1320)/Math.max(w,h))}
 function draw(){
  dirty=false;if(current<0)return;
  const w=innerWidth,h=innerHeight,scale=renderScale(mode,w,h);
@@ -1403,11 +1455,24 @@ async function go(i,first=false){
  if(menu.open)menu.close();
  try{
   let seen=0;
-  let arr=await Promise.all(s.faces.map(async src=>{
+  const loadFace=async src=>{
    const face=await bootImage(src,false);
    if(first&&campusBoot.active())campusBoot.status('正在载入全景…',++seen*100/6,'共 6 个方向，已载入 '+seen+' 个。');
-   return face;
-  }));
+   if(!campusBoot.phone)return face;
+   const small=document.createElement('canvas');
+   small.width=small.height=640;
+   small.getContext('2d').drawImage(face,0,0,640,640);
+   face.removeAttribute('src');
+   return small;
+  };
+  let arr;
+  if(campusBoot.phone){
+   arr=[];
+   for(let j=0;j<6;j+=2){
+    if(tag!==pending)return;
+    arr.push(...await Promise.all(s.faces.slice(j,j+2).map(loadFace)));
+   }
+  }else arr=await Promise.all(s.faces.map(loadFace));
   if(tag!==pending)return;
   if(walking)walk(false);
   endTrip();leaveMap();current=s.id;loadImages(arr);home();
@@ -1644,11 +1709,58 @@ function loadAtlas(){
  if(!atlasLoad)atlasLoad=prepareAtlas().catch(e=>{atlasLoad=null;throw e});
  return atlasLoad;
 }
+// One upload buffer per phone. Incremental inflate, no CPU mirror of the entire campus.
+async function mobileCampus(){
+ const [file]=await Promise.all([asset('walk-mobile-391213544958.dat',campusBoot.active()),walkData()]);
+ const bytes=new Uint8Array(await new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+ const p=bytes.indexOf(10)+1,m=JSON.parse(new TextDecoder().decode(bytes.subarray(0,p)));
+ const end=p+560*486,stop=end+m.water;
+ const last=batches[batches.length-1],total=(last[0]+last[1])*12;
+ if(m.n*12!==total||!m.sheet.length||bytes.length!==stop+m.apron)throw Error('Mobile index mismatch');
+ const result={...m,roof:bytes.slice(p,end),triangles:new Float32Array(bytes.slice(end,stop).buffer),data:bytes.slice(stop).buffer,indices:null};
+ // Asset integrity is checked before passing each piece to the decoder. Keep only two requests ahead.
+ let next=0,compressed=0,offset=0;
+ const pending=[],initial=campusBoot.active();
+ const stream=new ReadableStream({async pull(ctrl){
+  while(next<59&&pending.length<2)pending.push(asset('scene'+(next++)+'.dat?v=128',initial).then(blob=>({blob}),error=>({error})));
+  if(!pending.length){
+   if(compressed!==61183650)throw Error('Mobile scene truncated');
+   ctrl.close();return;
+  }
+  const {error,blob}=await pending.shift();if(error)throw error;
+  compressed+=blob.size;ctrl.enqueue(new Uint8Array(await blob.arrayBuffer()));
+ }}).pipeThrough(new DecompressionStream('gzip'));
+ const reader=stream.getReader(),stage=new Uint8Array(2*1024*1024);
+ let used=0,lastYield=performance.now();
+ const v=gl.createBuffer();
+ function send(){
+  if(!used)return;
+  if(offset+used>total||gl.isContextLost())throw Error('Mobile vertex upload');
+  gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferSubData(gl.ARRAY_BUFFER,offset,stage,0,used);
+  offset+=used;used=0;
+ }
+ try{
+  gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,total,gl.STATIC_DRAW);
+  if(gl.getError()!==gl.NO_ERROR)throw Error('Not enough graphics memory');
+  for(;;){
+   const {value,done}=await reader.read();if(done)break;
+   for(let j=0;j<value.length;){
+    const n=Math.min(stage.length-used,value.length-j);
+    stage.set(value.subarray(j,j+n),used);used+=n;j+=n;
+    if(used===stage.length)send();
+   }
+   if(performance.now()-lastYield>24){await yieldSetup();lastYield=performance.now()}
+  }
+  send();
+  if(offset!==total||gl.getError()!==gl.NO_ERROR)throw Error('Mobile scene incomplete');
+  result.gpu=v;return result;
+ }catch(e){reader.cancel().catch(()=>{});gl.deleteBuffer(v);throw e}
+}
 async function prepareAtlas(){
- const [gz]=await Promise.all([pieces("scene",59,61183650),walkData()]);
- const prepared=await decodeOffThread(gz),{data,panes,indices}=prepared;
+ const prepared=campusBoot.phone?await mobileCampus():await decodeOffThread((await Promise.all([pieces("scene",59,61183650),walkData()]))[0]);
+ const {data,panes,indices}=prepared;
  lake.read(data,prepared);mobility.index(prepared);
- apronFloor=a1ApronSurface(data,batches,siteMetres);
+ apronFloor=a1ApronSurface(data,prepared.gpu?[[0,data.byteLength/12,-39.5,9.4,212,20]]:batches,siteMetres);
  buildBotanicalTexture();
  const vert=metricVertex+`
  layout(location=0) in vec3 p;
@@ -1689,15 +1801,15 @@ async function prepareAtlas(){
  const lamp=shader(vert,cutout+'void main(){prune();}');
  for(const program of [p,lamp]){gl.useProgram(program);gl.uniform1i(loc(program,'botany'),13)}
  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
- let v=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+ let v=prepared.gpu||gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);if(!prepared.gpu)gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.SHORT,false,12,0);
  gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.UNSIGNED_BYTE,true,12,6);
  gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,1,gl.UNSIGNED_BYTE,false,12,9);
  gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,2,gl.UNSIGNED_BYTE,true,12,10);
- const n=data.byteLength/12;
+ const n=prepared.n||data.byteLength/12;
  gl.activeTexture(gl.TEXTURE0+6);
  const depth=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,depth);
- const side=Math.min(3072,gl.getParameter(gl.MAX_TEXTURE_SIZE));
+ const side=Math.min(campusBoot.phone?1536:3072,gl.getParameter(gl.MAX_TEXTURE_SIZE));
  gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,side,side);
  for(const name of [gl.TEXTURE_MAG_FILTER,gl.TEXTURE_MIN_FILTER])gl.texParameteri(gl.TEXTURE_2D,name,gl.LINEAR);
  for(const name of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,name,gl.CLAMP_TO_EDGE);
@@ -3302,11 +3414,11 @@ const lake=(()=>{
  let width=0,height=0,reflectionKey='',active=false,shown=false;
  let lastDraw=0,depthTest=null;
  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
- function read(data,{triangles,banks:shore}){
+ function read(data,{triangles,banks:shore,sheet}){
   const xyz=new Int16Array(data),desc=new Uint8Array(data);
   banks.length=0;hiddenSheet.clear();
   for(const p of shore)banks.push(p);
-  for(const [first,n] of batches){
+  if(sheet){for(const i of sheet)hiddenSheet.add(i)}else for(const [first,n] of batches){
    if(desc[12*first+9]===52&&xyz[6*first+1]===0){
     for(let j=first;j<first+n;j++)if(desc[12*j+9]!==52||xyz[6*j+1]!==0)throw Error('Mixed lake batch');
     hiddenSheet.add(first);
@@ -5965,7 +6077,7 @@ window.addEventListener('pageshow',restartMotionClock);
 function worldStep(t){
  if(mode!==2||!trip)return;
  routeMotion=requestAnimationFrame(presentWorld);
- if($('wayfinder').open){fieldTime=t;return}
+ if(bicycle.inspecting||$('wayfinder').open){fieldTime=t;return}
  if(!dirty&&commute.active&&!commute.playing&&!$('a1Video').seeking&&!document.hidden&&!tripPanel.open&&!menu.open)lake.idle(t);
  if(commute.active){commute.tick(t);return}
  const dt=motionInterval(clip((t-fieldTime)*.001,0,.16));fieldTime=t;
@@ -5986,7 +6098,7 @@ function worldStep(t){
   driftX+=((f*cos(yaw)-s*sin(yaw))*k-driftX)*response;
   driftZ+=((f*sin(yaw)+s*cos(yaw))*k-driftZ)*response;
   if(!len&&Math.hypot(driftX,driftZ)<.018)driftX=driftZ=0;
-  let vx=0,vz=0;
+  let vx=0,vz=0,bikeM=0;
   if(driftX||driftZ||journey3D.auto){
    const prev=feet;if(journey3D.auto)journey3D.tick(dt,running);else {
     const dist=dt*Math.hypot(driftX,driftZ);
@@ -5995,6 +6107,7 @@ function worldStep(t){
     stroll(u*dt*driftX,u*dt*driftZ);
    }
    vx=(feet[0]-prev[0])/dt;vz=(feet[2]-prev[2])/dt;
+   if(mobility.bike)bikeM=metricGap(prev,feet);
    if(Math.hypot(vx,vz)>.065)aim=Math.atan2(vz,vx);
    if(t-navStamp>151||diningWalk.region(prev)!==diningWalk.region(feet)){
     locate();navStamp=t;
@@ -6011,7 +6124,7 @@ function worldStep(t){
   const amplitude=mobility.bike||onSlabs()?0:D6Motion.ease(walkingSpeed/.72);
   bobWeight+=(amplitude-bobWeight)*(1-Math.exp(-dt*22));
   if(bobWeight<.001&&amplitude===0)bobWeight=0;
-  mobility.ground(dt);
+  mobility.ground(dt,bikeM);
   if(spin||tilt||walkingSpeed||prevSpeed||oldBob!==bobWeight||lookBack&&(hero.strength>.001||t-drawTime>=49)){
    drawTime=t;queue();
   }
@@ -7621,6 +7734,7 @@ const indoorDepth=(()=>{
 })();
 
 function renderWorld(seconds){
+ if(bicycle.inspecting)return bicycle.showcase();
  let eye=[feet[0],eyeFloor()+(mobility.bike?1.49:mobility.air?1.61:1.70)+(mobility.air||mobility.bike||commute.active?0:.019*bobWeight*Math.sin(2*travel)),feet[2]];
  eye=librarySeats.eye(eye);
  if(mobility.bike){
@@ -7656,7 +7770,7 @@ function renderWorld(seconds){
   gl.uniform1i(loc(walker,'roofGlass'),0);gl.depthMask(true);gl.disable(gl.BLEND);
  }
  journey3D.paint(use);
- if(mobility.bike)bicycle.draw(use);
+ if(mobility.bike)bicycle.draw(sx,sy);
  drawCourtScreens(eye);
  lake.render(eye,F,R,U,sx,sy,w,h,null);
  gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
@@ -8028,7 +8142,7 @@ const mobility=(()=>{
  const west=-142,edgeLeaves=[],bodyCM=21;
  let edgeLaunch=false;
  const roof=new Uint8Array(560*486);
- let state='walk',home=null,homeYaw=0,autoRise=0,vx=0,vy=0,vz=0,odometer=0,steering=0;
+ let rideSpeed=0,state='walk',home=null,homeYaw=0,autoRise=0,vx=0,vy=0,vz=0,odometer=0,steering=0;
  // A rotated roof can span the entire side path in its axis-aligned
  // bounding box. Keep each cell touched by the projected triangle,
  // including edges and vertical walls. Grid axes were tested by l/r/t/b.
@@ -8087,22 +8201,24 @@ const mobility=(()=>{
    label('elevation',Math.round(feet[1]-home[1])+' m');
    label('tripLine','空格上升 · Q 下降 · Shift 加速 · F 降落');
    label('tripName',free(feet[0],feet[2])?'可以降落':'移到开阔地再降落');
-  }else if(bike)label('tripLine','WASD 骑行 · Shift 加速 · E 下车');
+  }else if(bike)label('tripLine',navigator.maxTouchPoints>0?'方向键骑行 · 滑动转向 · 点看车查看整车':'WASD 骑行 · Shift 加速 · V 看车 · E 下车');
  }
  function sync(){
   const air=state==='air',bike=state==='bike';
   document.body.classList.toggle('airborne',air);
+  document.body.classList.toggle('racing',bike);$('bikeView').hidden=!bike;
   $('transport').hidden=upper>=0||walking||commute.active||(!air&&indoors());
   $('ride').setAttribute('aria-pressed',String(bike));$('fly').setAttribute('aria-pressed',String(air));
   label('rideText',bike?'下车':'骑行');label('flyText',air?'降落':'飞行');
   if(air||bike){
    $('portrait').hidden=true;
-   label('cameraName',air?'第一人称　/　飞行':'第一人称　/　骑行');
+   label('cameraName',air?'第一人称　/　飞行':'S-WORKS　/　TARMAC SL8');
    $('enter').hidden=true;
   }
   hud(walkingSpeed);
  }
  function reset(){
+  bicycle.inspect(false);rideSpeed=0;document.body.classList.remove('racing');$('bikeView').hidden=true;
   state='walk';edgeLaunch=false;autoRise=vx=vy=vz=driftX=driftZ=walkingSpeed=0;
   document.body.classList.remove('airborne');
  }
@@ -8128,7 +8244,7 @@ const mobility=(()=>{
   reset();journey3D.pause();if(next!=='bike')keys.clear();faceDragon=lookBack=false;zoom=1;
   if(next==='air'){
    journey3D.stop();home=[...feet];homeYaw=yaw;edgeLaunch=home[0]<west;autoRise=feet[1]+13;pitch=-.28;
-  }else{pitch=-.24;steering=yaw}
+  }else{pitch=innerHeight>innerWidth?-.193:-.347;steering=yaw}
   state=next;resetBody(yaw);displayTrip();locate();queue();
   if(edgeLaunch)hint('西侧步道可原地升降，向东飞回校内，G 返回原位');
  }
@@ -8169,7 +8285,7 @@ const mobility=(()=>{
   if(state==='air'&&(k==='v'||k==='g')){
    if(k==='g'&&!e.repeat)resume(home);return true;
   }
-  if(k==='v')return true;
+  if(k==='v'){if(!e.repeat&&state==='bike')bicycle.inspect(true);return true}
   return false;
  }
  function pace(run){
@@ -8178,14 +8294,14 @@ const mobility=(()=>{
   if(!run&&onSlabs())return 1.026;
   return run?8.45:4.2;
  }
- function ground(dt){
+ function ground(dt,metres){
   if(state==='bike'){
-   odometer+=walkingSpeed*dt;
+   odometer+=metres;rideSpeed=dt>0?metres/dt:0;
    if(indoors()){resume(feet);hint('已下车，按 E 选择楼内路线');return}
    steering=yaw;
    hero.theta=steering;
   }
-  hud(walkingSpeed);
+  hud(state==='bike'?rideSpeed:walkingSpeed);
  }
  $('ride').onclick=()=>change('bike');$('fly').onclick=()=>change('air');
  $('returnFlight').onclick=()=>{if(state==='air')resume(home)};
@@ -8193,89 +8309,355 @@ const mobility=(()=>{
  function clearDrift(){vx=vy=vz=0}
  return {reset,land,overview,flight,pace,ground,index,key,sync,indoors,clearDrift,
   get air(){return state==='air'},get bike(){return state==='bike'},
-  get steering(){return steering},get wheel(){return odometer/.332},get crank(){return odometer/1.16}};
+  get steering(){return steering},get speed(){return rideSpeed},get wheel(){return odometer/.340},get crank(){return odometer*14/(.340*48)}};
 })();
 
-// Static tube geometry with local wheel and crank pivots in the vertex shader.
+// Campus replica, millimetres, local +X forward, +Y up, +Z drive side.
+// S-Works Tarmac SL8 size 56. Cockpit shape, fit, paint and graphics are illustrative.
 const bicycle=(()=>{
- let program,vao,count;
- function init(view){
-  const vertices=[],rubber=0x203035,alloy=0xbbc9c9,blue=0x0cbaac,leather=0x823c23;
-  const unit=a=>{let k=Math.hypot(...a);return a.map(x=>x/k)};
-  const cross3=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d];
-  function tube(a,b,r,c,id=0,n=9){
-   const t=unit(b.map((x,i)=>x-a[i])),u=unit(cross3(t,Math.abs(t[1])>.9?[1,0,0]:[0,1,0])),v=cross3(t,u);
-   const rgb=[c>>16,c>>8&255,c&255].map(x=>x/255);
-   function point(p,k){
-    const q=2*pi*k/n,norm=u.map((x,i)=>x*cos(q)+v[i]*sin(q));
-    vertices.push(...p.map((x,i)=>x+r*norm[i]),...norm,...rgb,id);
-   }
-   for(let j=0;j<n;j++){
-    point(a,j);point(a,j+1);point(b,j);point(b,j);point(a,j+1);point(b,j+1);
-   }
+ const rear=-Math.sqrt(410**2-72**2),front=rear+991,T=2*Math.PI;
+ const plus=(a,b,k=1)=>a.map((x,i)=>x+k*b[i]),times=(a,k)=>a.map(x=>x*k);
+ const unit=a=>times(a,1/(Math.hypot(...a)||1)),cross=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d];
+ const red=0xe31027,ink=0x17181e,smoke=0x282b33,coal=0x0f1115,silver=0xb9c4cd,chrome=0x848e99,white=0xfffafa;
+ let vao,program,background,num,shown=false,az=.31,el=.12,drag=null,detail=1;
+ const studio=$('bikeStudio'),button=$('bikeView');
+ function mesh(){
+  const data=[],idx=[];
+  function vertex(p,n,c,m,j,u=-1,v=-1){
+   data.push(...p,...n,(c>>16)/255,((c>>8)&255)/255,(c&255)/255,m,j,u,v);
   }
-  function rail(path,...spec){for(let i=1;i<path.length;i++)tube(path[i-1],path[i],...spec)}
-  const crank=[.118,.332,0],post=[0,.733,0],fork=[.461,.636,0],stem=[.404,1.103,0];
-  for(const s of [-1,1]){
-   const x=.087+.527*s,id=s<0?1:2;
-   const rim=(a,r,z=0)=>[x+r*cos(a),.332+r*sin(a),z];
-   for(let i=0;i<52;i++){
-    const a=i*pi/26,b=(i+1)*pi/26;
-    tube(rim(a,.311),rim(b,.311),.022,rubber);
-    tube(rim(a,.286),rim(b,.286),.009,alloy);
-    if(i%2===0)tube(rim(a,.28),rim(a+.7,.015,i%4?.03:-.03),.0024,alloy,id,5);
-    if(i===0||i===26)tube(rim(a,.21),rim(a,.266),.0085,0xffac42,id);
-   }
-   tube([x,.332,-.068],[x,.332,.068],.018,alloy);
-   for(const side of [-1,1]){
-    const hub=[x,.332,side*.057];
-    if(s<0)rail([post,hub,crank],.014,blue);
-    else tube(hub,fork,.017,blue);
-   }
-   tube(crank,[.118,.332,s*.092],.022,alloy);
-   tube([.118,.332,s*.092],[.118+s*.147,.332,s*.092],.012,alloy,3);
-   tube([.118+s*.147,.332,s*.092],[.118+s*.147,.332,s*.172],.014,rubber,3);
-   rail([stem,[.451,1.11,s*.134],[.398,1.103,s*.188],[.347,1.103,s*.298]],.012,alloy);
-   tube([.398,1.103,s*.188],[.347,1.103,s*.298],.0185,leather);
-   tube([.396,1.103,s*.19],[.391,1.103,s*.201],.0195,0xe2c789);
-   tube([.35,1.103,s*.292],[.346,1.103,s*.303],.019,rubber);
-   rail([[.412,1.102,s*.169],[.45,1.088,s*.204],[.418,1.081,s*.29]],.006,rubber);
-   rail([[.423,1.093,s*.17],[.521,1.05,s*.125],[.547,.946,s*.055],[.475,.74,0]],.003,rubber);
+  function join(a,b){
+   idx.push(a,b,b+1,a,b+1,a+1);
   }
-  rail([post,crank,fork,[.419,.898,0]],.026,blue);
-  tube([.037,.613,0],[.445,.796,0],.018,blue);
-  tube([.419,.898,0],stem,.018,alloy);tube([.404,1.103,-.036],[.404,1.103,.036],.022,rubber);
-  tube([.418,1.114,.143],[.418,1.143,.143],.026,0xefbb6e);
-  tube([.418,1.141,.143],[.418,1.146,.143],.022,0xffdd98);
-  tube(post,[0,.797,0],.014,alloy);
-  for(let j=-2;j<=2;j++)tube([-.113,.795,.026*j],[.083-.027*Math.abs(j),.795,.01*j],.026,leather);
-  const buffer=gl.createBuffer();vao=gl.createVertexArray();gl.bindVertexArray(vao);
-  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
-  for(let j=0;j<4;j++){gl.enableVertexAttribArray(j);gl.vertexAttribPointer(j,j===3?1:3,gl.FLOAT,false,40,12*j)}
-  gl.bindVertexArray(null);count=vertices.length/10;
-  program=shader(view+`
-   layout(location=0)in vec3 p;layout(location=1)in vec3 normal;layout(location=2)in vec3 rgb;layout(location=3)in float joint;
-   uniform vec3 base;uniform vec2 direction,phase;out vec3 tint;
-   void main(){
-    vec3 q=p,n=normal;
-    if(joint>.5){
-     vec2 o=vec2(joint<1.5?-.44:joint<2.5?.614:.118,.332);
-     float t=joint<2.5?phase.x:phase.y;mat2 m=mat2(cos(t),-sin(t),sin(t),cos(t));
-     q.xy=o+m*(q.xy-o);n.xy=m*n.xy;
+  // Sweep elliptical sections along the tube centreline.
+  function sweep(path,c,m=0,j=0,N=12,ref=[0,0,1]){
+   for(let i=0;i<path.length;i++){
+    const [x,y,z,r,w=r]=path[i],p=[x,y,z],a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)];
+    const t=unit(plus(b.slice(0,3),a,-1)),u=unit(cross(ref,t)),v=cross(t,u),off=data.length/13;
+    for(let k=0;k<=N;k++){
+     const f=cos(k*T/N),g=sin(k*T/N);
+     vertex(plus(plus(p,u,r*f),v,w*g),unit(plus(times(u,w*f),v,r*g)),c,m,j);
+     if(k<N&&i)join(off+k-N-1,off+k);
     }
-    mat2 turn=mat2(direction,vec2(-direction.y,direction.x));q.xz=turn*q.xz;n.xz=turn*n.xz;
-    tint=rgb*(.75+.38*dot(n,normalize(vec3(-.58,.84,.44))));
-    gl_Position=proj(base+q);
-   }`,'in vec3 tint;out vec4 frag;void main(){frag=vec4(tint,1.);}');
-  for(const k of ['F','R','U','eye','base','direction','phase'])loc(program,k);
+   }
+  }
+  function tube(a,b,r,c,m=0,j=0,N=8){
+   const d=unit(plus(b,a,-1));sweep([[...a,.01],[...a,r],[...b,r],[...b,.01]],c,m,j,N,Math.abs(d[2])>.91?[1,0,0]:[0,0,1]);
+  }
+  // Profile of revolution in r,z. Wheel and crank assemblies share their own pivots.
+  function turn(x,y,points,c,m=0,j=0,N=72){
+   for(let i=0;i<points.length;i++){
+    const [r,z]=points[i],a=points[Math.max(i-1,0)],b=points[Math.min(i+1,points.length-1)];
+    const off=data.length/13;
+    for(let k=0;k<=N;k++){
+     const f=cos(T*k/N),g=sin(T*k/N);
+     vertex([x+r*f,y+r*g,z],unit([(b[1]-a[1])*f,(b[1]-a[1])*g,a[0]-b[0]]),c,m,j);
+     if(i&&k<N)join(off+k-N-1,off+k);
+    }
+   }
+  }
+  function ring(x,y,r,l,z,th,c,j,N=48,m=2){
+   const a=z-th*.5,b=z+th*.5;
+   turn(x,y,[[l,a],[r,a],[r,b],[l,b],[l,a]],c,m,j,N);
+  }
+  function surface(nx,ny,map,c,m,j,row=-1){
+   for(let i=0;i<=nx;i++){
+    const off=data.length/13;
+    for(let k=0;k<=ny;k++){
+     const u=i/nx,v=k/ny,[p,n]=map(u,v);
+     vertex(p,n,c,m,j,row<0?-1:u,row<0?-1:(row+v)/8);
+     if(i&&k<ny)join(off+k-ny-1,off+k);
+    }
+   }
+  }
+  const panel=(o,x,y,c,m=0,row=-1,j=0)=>surface(1,1,(u,v)=>[plus(plus(o,x,u-.5),y,.5-v),unit(cross(x,y))],c,m,j,row);
+  function decal(o,x,y,row,c=white,j=0){panel(o,x,y,c,5,row,j)}
+  const hub=(x,r,t,z)=>[x+r*cos(t),340+r*sin(t),z];
+  for(const x of [rear,front]){
+   const back=x===rear,j=back?1:2,deep=back?48.5:51,n=back?24:18,low=312-deep;
+   turn(x,340,[[low,0],[low+1,-5],[low+8,-10],[285,-13],[309,-15],[312,-14],[312,14],[309,15],[285,13],[low+8,10],[low+1,5],[low,0]],0x24252c,3,j,112);
+   turn(x,340,[[310,-12],[319,-14],[329,-13],[336,-9],[339,-5],[340,0],[339,5],[336,9],[329,13],[319,14],[310,12]],coal,0,j,112);
+   for(const s of [-1,1]){
+    turn(x,340,[[312,13.7*s],[318,14.45*s],[323,14.05*s],[326,13.8*s]],0xa57248,0,j,112);
+    for(let i=0;i<3;i++){
+     const start=i*T/3+1.93;
+     surface(26,3,(u,v)=>{
+      const a=start-s*u*.82,r=303-v*27;
+      return [hub(x,r,a,s*(13.46+(r-285)*.084)),[0,0,s]];
+     },0xc6c7cb,5,j,1);
+    }
+    ring(x,340,25,5,26*s,5,smoke,j,24);
+   }
+   tube(hub(x,low-34,-1.1,0),hub(x,low,-1.1,0),2.5,chrome,2,j);
+   tube([x,340,-47],[x,340,47],15,ink,2,j,18);
+   for(let i=0;i<n;i++){
+    const a=i*T/n,b=a+(i%4<2?.57:-.57),z=i%2?26:-26;
+    tube(hub(x,22,b,z),hub(x,low+1,a,0),1.35,0x373940,2,j,4);
+    tube(hub(x,low-7,a,0),hub(x,low+1,a,0),2.15,chrome,2,j,5);
+   }
+   const radius=back?70:80;
+   ring(x,340,radius,radius-12,-36,2,silver,j,72);
+   ring(x,340,radius-12,radius-16,-36,2,smoke,j);
+   ring(x,340,27,11,-36,5,chrome,j,28);
+   for(let i=0;i<6;i++){
+    const a=i*T/6;
+    tube(hub(x,21,a,-36),hub(x,radius-13,a+.46,-36),4,chrome,2,j,5);
+    for(let k=0;k<4;k++){
+     const [xx,yy]=hub(x,radius-6,a+k*T/24,0);
+     tube([xx,yy,-37.4],[xx,yy,-34.6],2.4,ink,0,j,6);
+    }
+   }
+   for(const s of [-1,1])tube([x,340,44*s],[x,340,(back?74:56)*s],9,smoke,2,0,14);
+  }
+  const seat=[-494*sin(.28798),268+494*cos(.28798),0];
+  // Dropped seat stays, fork blades and sculpted junctions.
+  for(const s of [-1,1]){
+   sweep([[rear,340,s*67,10,8],[-340,326,s*58,13,8],[-200,295,s*35,15,11],[-90,275,s*33,16,11],[0,268,s*22,26,15]],red,1);
+   sweep([[rear-6,337,s*67,7],[-386,369,s*64,9,7],[-204,567,s*32,10,6],[-133,637,s*21,11,8],[-103,653,s*8,14,10]],red,1);
+   sweep([[front,334,s*50,9,9],[584,357,s*48,15,9],[538,487,s*38,22,10],[484,651,s*28,26,12],[464,686,s*19,30,16],[447,708,s*8,29,19]],red,1,0,18);
+   tube([rear,340,s*70],[rear,340,s*74],12,ink,2,0,12);
+   tube([front,340,s*50],[front,340,s*55],11,ink,2,0,12);
+   tube([rear,340,s*74],[rear,340,s*75],5,chrome,2);
+  }
+  sweep([[0,262,0,34,24],[-35,403,0,28,18],[-66,521,0,24,17],[-103,640,0,22,18],[...seat,22,17]],red,1,0,22);
+  sweep([[-142,738,0,15,16],[-96,744,0,17,18],[112,776,0,18,19],[305,801,0,21,23],[385,803,0,30,24],[413,795,0,30,26]],red,1,0,22);
+  sweep([[-11,270,0,36,36],[28,304,0,38,32],[114,394,0,34,31],[322,610,0,34,31],[407,697,0,38,32],[435,733,0,38,29]],red,1,0,24);
+  sweep([[441,678,0,32,27],[442,694,0,40,31],[427,747,0,43,29],[408,817,0,42,27],[402,833,0,35,24],[401,834,0,1,1]],red,1,0,24);
+  for(const s of [-1,1]){
+   surface(1,14,(u,v)=>{
+    const a=(.5-v)*1.64;
+    return [[211+(u-.5)*s*271-24.45*sin(a),495+(u-.5)*s*281+23.7*sin(a),32*s*cos(a)],[-sin(a)*.72,sin(a)*.69,s*cos(a)]];
+   },white,5,0,0);
+   decal([187,787,22.4*s],[77*s,10*s,0],[-1.6,13,0],2);
+   decal([518,549,48*s],[-19*s,56*s,0],[-10,-3,0],4);
+   for(const k of [0,1])tube([98+47*k,427+49*k,0],[94+47*k,431+49*k,0],4.3,chrome,2);
+  }
+  // Carbon seatpost with setback, rails and cut-out saddle.
+  sweep([[-140,735,0,16,13],[-198,931,0,16,12],[-211,944,0,24,15]],smoke,3);
+  tube([-211,941,-19],[-211,941,19],11,ink,2);
+  for(const s of [-1,1]){
+   sweep([[-294,974,s*42,4],[-262,944,s*24,4],[-148,944,s*22,4],[-96,967,s*7,4]],chrome,2);
+   sweep([[-338,984,s*31,.1],[-326,985,s*34,10,31],[-279,981,s*41,13,30.5],[-230,973,s*31,13,22],[-178,970,s*20,12,12],[-115,968,s*10,11,11],[-96,966,s*8,8,9],[-89,965,s*7,.1]],ink,0,0,16);
+  }
+  // Integrated aero bar, textured drops, shifter hoods and separate brake blades.
+  sweep([[395,825,0,24],[382,868,0,21],[378,882,0,20]],ink,3);
+  for(let k=0;k<3;k++)tube([393-k*2.5,839+k*8,0],[392-k*2.5,840+k*8,0],24,smoke,2,0,20);
+  sweep([[360,875,0,1],[369,875,0,19,19],[419,885,0,16,19],[467,894,0,14,23],[493,899,0,11,29]],smoke,3,0,20);
+  tube([383,885,0],[383,896,0],15,ink,2,0,26);
+  tube([383,896,0],[383,897,0],5.4,chrome,2,0,6);
+  tube([383,897,0],[383,898,0],3,coal,0,0,6);
+  for(const s of [-1,1]){
+   sweep([[477,895,0,15,24],[480,896,s*60,12,25],[486,895,s*140,10,22],[491,894,s*176,12,19],[504,889,s*190,13,15]],smoke,3,0,20,[1,0,0]);
+   decal([481,908,s*90],[0,0,83],[15,0,0],1);
+   sweep([[478,895,s*152,12,22],[501,890,s*184,15,17],[530,882,s*196,15],[558,877,s*202,16],[586,852,s*208,16],[596,827,s*209,16],[589,796,s*210,16],[565,775,s*210,16],[523,764,s*210,16],[452,757,s*210,16]],ink,4,0,16,[0,1,0]);
+   tube([482,895,s*151],[483,895,s*157],18,red,1,0,18);
+   tube([449,757,s*210],[456,758,s*210],16.5,red,1,0,18);
+   tube([446,757,s*210],[449,757,s*210],14,coal,2,0,18);
+   sweep([[519,881,s*195,15,16],[540,888,s*195,20,18],[566,900,s*194,24,20],[594,925,s*192,26,20],[615,940,s*190,20,19],[632,948,s*188,9,11],[636,948,s*188,.1]],smoke,4,0,18);
+   sweep([[605,920,s*193,16,15],[633,912,s*194,18,13],[651,892,s*197,11,10],[652,863,s*202,8],[640,830,s*211,7],[631,816,s*216,7],[627,810,s*217,1]],ink,3);
+   tube([600,946,s*181],[600,946,s*203],2.6,red,1,0,10);
+   tube([626,907,s*175],[626,907,s*212],7,chrome,2,0,16);
+   tube([624,902,s*181],[627,859,s*184],7,smoke,2);
+   for(let i=0;i<5;i++)tube([536+i*5,905+i*2,s*185],[536+i*5,905+i*2,s*206],.9,0x545660,0,0,6);
+  }
+  // Out-front computer. Use static glyphs, no texture uploads while travelling.
+  tube([495,895,0],[590,880,0],9,smoke,2);
+  const sx=[0,0,1.21],up=times(unit([1,.24,0]),1.21),normal=unit(cross(sx,up));
+  for(const [i,w,h,c] of [[-1,66,93,coal],[0,62,90,chrome],[1,60,88,ink],[2,51,76,0x102128]]){
+   panel(plus([582,900,0],normal,i),times(sx,w),times(up,h),c,6);
+  }
+  const panelAt=(a,b)=>plus(plus(plus([582,900,0],normal,3),sx,a),up,b);
+  decal(panelAt(0,28),times(sx,42),times(up,9),3,0x82f2d0);
+  panel(panelAt(-10,2),times(sx,21),times(up,32),white,7,0,6);
+  panel(panelAt(10,2),times(sx,21),times(up,32),white,7,0,7);
+  decal(panelAt(0,-22),times(sx,30),times(up,11),5);
+  panel(panelAt(0,-33),times(sx,40),times(up,2),0xe52139,6);
+  // 12-sprocket cassette, double chainring, crank, pedals and derailleur.
+  tube([0,268,-42],[0,268,42],37,ink,2,0,28);
+  for(let i=0;i<12;i++)ring(rear,340,[68,60,53,48,43,39,35,32,29,27,24,21][i],14,28+i*3,2,i%2?chrome:silver,1,40);
+  ring(0,268,71,55,38,3,chrome,3);ring(0,268,97,75,46,5,smoke,3,80);ring(0,268,97,92,46,6,silver,3,80);
+  ring(0,268,45,6,48,10,ink,3);
+  for(let i=0;i<4;i++){
+   const a=i*T/4+.4;
+   tube([28*cos(a),268+28*sin(a),46],[82*cos(a+.34),268+82*sin(a+.34),46],11,smoke,2,3);
+   tube([65*cos(a+.24),268+65*sin(a+.24),48],[65*cos(a+.24),268+65*sin(a+.24),55],4.4,silver,2,3);
+  }
+  for(let i=0;i<48;i++){
+   const a=i*T/48;tube([97*cos(a),268+97*sin(a),46],[100*cos(a),268+100*sin(a),46],2.2,chrome,2,3,4);
+  }
+  for(const s of [-1,1]){
+   const z=s*63;
+   sweep([[0,268,z,21,11],[s*36,268,z,19,10],[s*150,268,z,12,7],[s*172.5,268,z,13,8],[s*185,268,z,.1]],smoke,3,3);
+   decal([s*110,268,z+s*10],[s*75,0,0],[0,14,0],4,silver,3);
+   tube([s*172.5,268,z],[s*172.5,268,s*114],7,chrome,2,3);
+   tube([s*172.5,268,s*85],[s*172.5,268,s*141],12,ink,2,s>0?4:5);
+  }
+  for(let k=0;k<32;k++){
+   const x=-12.5*k;
+   tube([x,365-5*x/404,49],[x,365-5*x/404,52],2.2,ink,2,0,6);
+   if(k<28)tube([x,171-20*x/357,48-16*x/357],[x,171-20*x/357,51-16*x/357],2.2,ink,2,0,6);
+  }
+  for(const [a,b] of [[[0,365,46],[rear,370,50]],[[rear-29,340,50],[-430,285,61]],[[-430,285,61],[-357,191,62]],[[-357,191,62],[0,171,46]],[[92,296,46],[66,340,46]]]){
+   tube(a,b,4,chrome,2,0,6);
+  }
+  sweep([[rear,340,72,14],[-435,309,74,23],[-438,279,74,17],[-410,266,68,15],[-357,215,68,11]],smoke,2);
+  for(const [x,y] of [[-410,266],[-357,215]]){ring(x,y,23,7,68,10,ink,0,26);ring(x,y,8,1,74,4,chrome,0,16)}
+  return [new Float32Array(data),new Uint32Array(idx)];
  }
- function draw(use){
-  use(program);gl.uniform3fv(loc(program,'base'),feet);
-  gl.uniform2f(loc(program,'direction'),cos(mobility.steering),sin(mobility.steering));
-  gl.uniform2f(loc(program,'phase'),mobility.wheel,mobility.crank);
-  gl.bindVertexArray(vao);gl.drawArrays(gl.TRIANGLES,0,count);
+ function lettering(){
+  const sheet=document.createElement('canvas');sheet.width=sheet.height=1024;
+  const ctx=sheet.getContext('2d');ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
+  function word(s,y,w,h,x=512){
+   ctx.save();ctx.translate(x,y);
+   const metrics=ctx.measureText(s);ctx.scale(w/metrics.width,h/(metrics.actualBoundingBoxAscent+metrics.actualBoundingBoxDescent||75));
+   ctx.fillText(s,0,(metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)*.5);ctx.restore();
+  }
+  ['S-WORKS','roval','T A R M A C','R I D E','RED','km/h'].forEach((s,k)=>{
+   ctx.font=k===3||k===5?'bold 96px Arial':'italic 1000 98px Arial Black, Arial, sans-serif';
+   word(s,64+k*128,k===3?790:944,k===1?108:98);
+  });
+  ctx.font='bold 108px Arial';for(let j=0;j<10;j++)word(String(j),832,78,98,51.2+102.4*j);
+  gl.activeTexture(gl.TEXTURE0+25);
+  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.generateMipmap(gl.TEXTURE_2D);gl.activeTexture(gl.TEXTURE0);
+  sheet.width=sheet.height=0;
  }
- return {init,draw};
+ function init(){}
+ function build(){
+  if(vao)return;
+  const [vertices,indices]=mesh();
+  const v=shader(`
+   layout(location=0)in vec3 p;layout(location=1)in vec3 norm;layout(location=2)in vec3 rgb;
+   layout(location=3)in vec2 info;layout(location=4)in vec2 uv;
+   uniform vec3 F,R,U,eye;uniform vec2 phase,axles;uniform float speed;
+   out vec3 N,V,C,P;out vec2 st;flat out int material;
+   void main(){
+    vec3 q=p,n=norm;float joint=info.y;
+    material=int(info.x);C=rgb;st=uv;
+    if(material==7){
+     float a=joint==6.?floor(speed/10.):mod(speed,10.);
+     st=vec2((a+uv.x)*.1,uv.y+.75);
+    }else if(joint>.5){
+     vec2 o=joint<2.5?vec2(joint<1.5?axles.x:axles.y,340.):vec2(0.,268.);
+     float t=joint<2.5?phase.x:phase.y;mat2 m=mat2(cos(t),-sin(t),sin(t),cos(t));
+     if(joint>3.5){vec2 pedal=vec2(joint==4.?172.5:-172.5,0.);q.xy+=m*pedal-pedal;}
+     else{q.xy=o+m*(q.xy-o);n.xy=m*n.xy;}
+    }
+    P=p;N=n;vec3 a=.001*q-eye;V=-a;
+    float z=dot(a,F);gl_Position=vec4(dot(a,R),dot(a,U),z*1.00065-.36,z);
+   }`,`
+   in vec3 N,V,C,P;in vec2 st;flat in int material;uniform sampler2D atlasText;out vec4 frag;
+   void main(){
+    vec3 n=normalize(N),v=normalize(V);if(dot(n,v)<0.)n=-n;
+    vec3 r=reflect(-v,n);
+    float f=pow(1.-max(0.,dot(n,v)),4.);
+    float lambert=max(0.,dot(n,normalize(vec3(.35,.88,.54))));
+    float strip=pow(max(0.,dot(r,normalize(vec3(-.19,.78,.64)))),32.)
+      +.54*pow(max(0.,dot(r,normalize(vec3(.92,.32,-.13)))),46.);
+    float soft=smoothstep(.32,.72,r.y)*.5+.17*pow(1.-abs(r.y),6.);
+    float weave=sin((P.x+P.y+P.z)*1.1)*sin((P.x-P.y+P.z)*1.12);
+    vec3 color=C*(.55+.38*lambert+.14*n.y);
+    if(material==1){
+     vec3 lacquer=mix(vec3(.28,.006,.058),C,smoothstep(-220.,380.,P.x*.95+.25*P.y));
+     color=lacquer*(.54+.68*lambert+.18*n.y)+vec3(.98,.91,.88)*(.8*strip+.31*f+.21*soft);
+    }else if(material==2)color=C*(.38+soft+.55*lambert)+vec3(.61*strip+.3*f);
+    else if(material==3)color+=vec3(.29*strip+.13*soft+.17*f+.009*weave);
+    else if(material==4)color+=vec3(.01*weave+.12*f+.05*strip+.022*soft);
+    else if(material==5||material==7){
+     float a=texture(atlasText,st).a;if(a<.34)discard;
+     color=C*(material==7||st.y>.37?1.:.86+.13*lambert+.16*f);
+    }else if(material==6)color=C;
+    else color+=vec3(.072*f+.057*strip+.04*soft);
+    frag=vec4(color,1.);
+   }`);
+  lettering();program=v;vao=gl.createVertexArray();gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
+  for(const [k,n,off] of [[0,3,0],[1,3,3],[2,3,6],[3,2,9],[4,2,11]]){
+   gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,n,gl.FLOAT,false,52,off*4);
+  }
+  num=indices.length;gl.bindVertexArray(null);gl.useProgram(program);
+  gl.uniform1i(loc(program,'atlasText'),25);gl.uniform2f(loc(program,'axles'),rear,front);
+ }
+ function project(prog,eye,F,R,U){
+  gl.useProgram(prog);gl.uniform3fv(loc(prog,'eye'),eye);
+  gl.uniform3fv(loc(prog,'F'),F);gl.uniform3fv(loc(prog,'R'),R);gl.uniform3fv(loc(prog,'U'),U);
+ }
+ function paint(eye,F,R,U,studio){
+  build();project(program,eye,F,R,U);
+  gl.uniform2f(loc(program,'phase'),studio?.13:mobility.wheel%T,studio?.72:mobility.crank%T);
+  gl.uniform1f(loc(program,'speed'),studio?0:Math.min(99,Math.round(mobility.speed*3.6)));
+  gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,num,gl.UNSIGNED_INT,0);gl.bindVertexArray(null);
+ }
+ function draw(sx,sy){
+  const p=pitch,syBike=sy;
+  paint([-.306,1.49,0],[cos(p),sin(p),0],[0,0,1/sx],[-sin(p)/syBike,cos(p)/syBike,0],false);
+ }
+ function showcase(){
+  if(!background)background=shader(`out vec2 scene;
+   void main(){scene=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(scene,1.,1.);}`,`
+   uniform vec3 eye,F,R,U;in vec2 scene;out vec4 frag;
+   float blur(vec2 p,vec2 scale){vec2 d=p/scale;return exp(-dot(d,d));}
+   void main(){
+    vec3 dir=F+R*scene.x+U*scene.y;
+    vec3 c=mix(vec3(.79,.82,.84),vec3(.988,.988,.98),exp(-.52*dot(scene,scene)));
+    if(dir.y<0.){
+     vec2 p=eye.xz-dir.xz*(eye.y/dir.y);
+     float b=.16*blur(p-vec2(.048,-.035),vec2(.68,.16));
+     for(int i=0;i<2;i++){
+      vec2 d=p-vec2(i==0?-.40363:.58737,0.);
+      b+=.49*blur(d,vec2(.091,.015))+.19*blur(d,vec2(.18,.047));
+     }
+     c*=1.-b;
+    }
+    frag=vec4(c,1.);
+   }`);
+  const w=canvas.width,h=canvas.height,sy=.265,sx=sy*w/h;
+  const F=[-sin(az)*cos(el),-sin(el),-cos(az)*cos(el)],R=[cos(az),0,-sin(az)],U=cross(R,F);
+  const eye=plus([.092,.51,0],F,-Math.max(.957/sx,.807/sy)*detail);
+  gl.viewport(0,0,w,h);gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+  gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);project(background,eye,F,times(R,sx),times(U,sy));
+  gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);
+  paint(eye,F,times(R,1/sx),times(U,1/sy),true);gl.disable(gl.DEPTH_TEST);
+ }
+ function inspect(open){
+  if(shown===open)return;
+  if(open&&(!mobility.bike||mode!==2||!trip))return;
+  if(open){retreat();journey3D.pause();az=.27;el=.105;detail=1}
+  drag=null;shown=open;studio.hidden=!shown;document.body.classList.toggle('bikeShow',shown);
+  $('bikeZoom').textContent='放大细节';fieldTime=performance.now();queue();
+  if(open)$('bikeReturn').focus({preventScroll:true});else $('bikeReturn').blur();
+ }
+ function magnifyBike(k){detail=clip(k,.55,1);$('bikeZoom').textContent=detail<.99?'查看全车':'放大细节';queue()}
+ $('bikeZoom').onclick=()=>magnifyBike(detail<.99?1:.65);
+ button.onclick=()=>inspect(true);$('bikeReturn').onclick=()=>inspect(false);
+ studio.onpointerdown=e=>{
+  if(e.target.closest('button'))return;
+  studio.setPointerCapture(e.pointerId);drag=[e.pointerId,e.clientX,e.clientY,az,el];
+ };
+ studio.onpointermove=e=>{
+  if(!drag||drag[0]!==e.pointerId)return;
+  az=drag[3]-(e.clientX-drag[1])*5/innerWidth;el=clip(drag[4]+(e.clientY-drag[2])*2/innerHeight,.01,1.31);queue();
+ };
+ studio.onlostpointercapture=()=>{drag=null};
+ studio.onwheel=e=>{e.preventDefault();magnifyBike(detail*Math.exp(.0012*e.deltaY))};
+ addEventListener('keydown',e=>{
+  if(!shown||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(['w','a','s','d','e','f'].includes(k)){inspect(false);return}
+  e.stopImmediatePropagation();
+  if(k==='tab'){e.preventDefault();(document.activeElement===$('bikeReturn')?$('bikeZoom'):$('bikeReturn')).focus();return}
+  if(['enter',' '].includes(k))return;
+  e.preventDefault();
+  if(k==='v'||k==='escape'){if(!e.repeat)inspect(false);return}
+  if(k==='arrowleft'||k==='arrowright')az+=k==='arrowleft'?-.13:.13;
+  if(k==='arrowup'||k==='arrowdown')el=clip(el+(k==='arrowup'?.08:-.08),.01,1.31);
+  queue();
+ },true);
+ return {init,draw,showcase,inspect,get inspecting(){return shown},get triangles(){return num/3}};
 })();
 
 // One clock for the fitted model and the optional local file. The video is
@@ -9163,7 +9545,7 @@ const poolView=new Map([
 // Comparison links use the same foot positions as the guided circuit.
 const libraryPoses=[["bend",0,-54,0,0.06],["steps",0,-38.1,0,0.148],["front",0,-30.11,0,0.149],["axis",-1.26,-16.1,0,0],["curve",-3,-9.43,0.34,-0.02],["exit",0,12,0,0.018],["corner",-2,22.1,-1.571,0.066],["west",-24,17.4,3.142,0.099],["arcade",-21.7,-24.1,1.571,0.135],["shop",24.6,-17.2,-0.666,0.05],["side",23.61,0,-1.571,-0.041],["return",4.99,-1.67,-2.81,0]];
 for(const [key,u,v,a,h] of libraryPoses)linkViews.set('#library-view-'+key,[3,...academicWalk.world(3,u,v),Math.PI/2-.104-a,h]);
-const walkStart=poolView?18:academicRoute?[0,4,5,3,6,7,8][academicRoute[0][0]]:linkViews.get(viewKey)?.[0]??gradeViews.get(viewKey)?.[0]??lakeViews.get(viewKey)?.[0]??streetViews.get(viewKey)?.[0]??new Map([['#walk',0],['#south-gate',0],['#gate-a3',0],['#a3-gate',3],['#ly-island',11],['#island-ly',9],['#island-down',9],['#island-up',9],['#b1-up',18],['#b1-down',18],['#bridge-exit',10],['#library-loop',10],['#library-inside',3],['#library-g98',3],['#library-circuit98',3],['#library-up98',3],['#library-down98',3],['#library-right98',3],['#bridge-a3',10],['#bridge',10],['#lakeside',10],['#grove',4],['#avenue',4],['#d6-front',13]]).get(viewKey);
+const walkStart=poolView?18:academicRoute?[0,4,5,3,6,7,8][academicRoute[0][0]]:linkViews.get(viewKey)?.[0]??gradeViews.get(viewKey)?.[0]??lakeViews.get(viewKey)?.[0]??streetViews.get(viewKey)?.[0]??new Map([['#walk',0],['#bike',0],['#south-gate',0],['#gate-a3',0],['#a3-gate',3],['#ly-island',11],['#island-ly',9],['#island-down',9],['#island-up',9],['#b1-up',18],['#b1-down',18],['#bridge-exit',10],['#library-loop',10],['#library-inside',3],['#library-g98',3],['#library-circuit98',3],['#library-up98',3],['#library-down98',3],['#library-right98',3],['#bridge-a3',10],['#bridge',10],['#lakeside',10],['#grove',4],['#avenue',4],['#d6-front',13]]).get(viewKey);
 // The filmed walk continues diagonally to A1. At the fork, take the
 // new brick path to A3 instead. Use the shared grid and ordinary guided walk.
 // No floor teleport during a guided walk. The same geometry and collision query serve
@@ -9337,12 +9719,12 @@ async function startWalkView(){
   feet=pointOf(start);pitch=down?-.224:.084;
   return journey3D.start({i:-1,id:-1,name:down?'小巨蛋凌云侧阶下':'LY3 正门外',at},campusPath.find(start,at,false),true);
  }
- if(viewKey==='#south-gate'){
+ if(viewKey==='#south-gate'||viewKey==='#bike'){
   // Align the eye with the axis of the stone, even in a portrait viewport.
   const x=73.6+135*Math.sin(.104),z=144.8+135*Math.cos(.104);
   feet=[x,pointOf(gridOf(x,z))[1],z];yaw=heading=-Math.PI/2-.104;pitch=.052;zoom=1;
   resetBody(yaw);locate();clearTimeout(timer);$('assist').style.opacity=0;$('assist').textContent='';
-  document.body.classList.add('atGate');queue();return
+  document.body.classList.add('atGate');if(viewKey==='#bike')$('ride').click();queue();return
  }
  if(viewKey==='#gate-a3'||viewKey==='#a3-gate'){
   const dst=stops[walkStart===0?3:0];
@@ -9413,6 +9795,7 @@ const preview=viewKey==='#iaec'?31:schoolStart?({3:17,4:26,5:8,6:9,7:41,8:31})[w
  ({0:16,2:14,3:17,4:26,9:23,10:22,11:5,12:5,13:1,14:0,19:15,20:15,23:21})[walkStart]??41;
 // A walking start does not depend on any of the six panorama JPEGs.
 // Those are loaded by go() only when the user asks to exit into a panorama.
+function canPhone3D(){return !campusBoot.phone||typeof DecompressionStream==='function'&&typeof WebGL2RenderingContext!=='undefined'}
 async function startFirstView(){
  const id=mealStart??(scenes[start]?start:preview);
  const direct=walkStart!==undefined&&canExplore&&id===preview&&!campusBoot.lite;
@@ -9435,13 +9818,13 @@ async function startFirstView(){
  }
  if(campusBoot.lite){
   const enter=$('explore');
-  enter.hidden=false;enter.textContent='打开 3D';
+  enter.hidden=!canPhone3D();enter.textContent=viewKey==='#bike'?'3D 骑行':'打开 3D';
   enter.onclick=()=>{
    const url=new URL(campusBoot.full);
    if(walkStart===undefined)url.hash='south-gate';
-   location.assign(url.href);
+   campusBoot.request3D(url);
   };
-  hint('轻量全景 · 拖动画面环视，点下方缩略图换地点',6800);
+  hint(campusBoot.phone?'轻量全景 · 拖动环视，下方换地点'+(enter.hidden?'':'。3D 约 77 MB'):'轻量全景 · 拖动画面环视，点下方缩略图换地点',6800);
   return false;
  }
  if(!canExplore&&walkStart!==undefined){
@@ -9467,6 +9850,7 @@ startFirstView().then(async proceed=>{
   else if(trip&&viewKey==='#east-parking')document.title='东门方向 · 行走厦马 · 第一百零三版修订';
   else if(trip&&['#ly5','#ly5-end','#ly5-porch','#ly5-red','#red-ly5'].includes(viewKey))document.title='LY5 与红桥 · 行走厦马 · 第一百零三版修订';
   else if(trip&&['#red-north','#red-d6','#d6-red'].includes(viewKey))document.title='红桥宿舍侧 · 行走厦马 · 第一百零三版修订';
+  else if(trip&&viewKey==='#bike')document.title='S-Works Tarmac SL8 · 骑行厦马';
   else if(trip&&walkStart===13)document.title='D6 底层门廊 · 行走厦马 · 第一百零三版修订';
   else if(trip&&viewKey.startsWith('#white-'))document.title='小巨蛋白桥 · 行走厦马 · 第一百零三版修订';
   else if(trip&&poolView)document.title='B1 泳池 · 行走厦马 · 第一百零三版修订';
